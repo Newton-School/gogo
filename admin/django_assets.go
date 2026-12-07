@@ -21,7 +21,7 @@ func (s *Site) djangoAsset(requestPath string) ([]byte, string, string, bool, bo
 		return nil, "", "", false, false
 	}
 	name := strings.TrimPrefix(requestPath, prefix)
-	if !fs.ValidPath(name) || strings.ContainsAny(name, "\\\x00") {
+	if !fs.ValidPath(name) || strings.ContainsAny(name, "\\\x00") || strings.Contains(name, "/vendor-assets/") {
 		return nil, "", "", false, false
 	}
 	contentType := map[string]string{
@@ -34,7 +34,10 @@ func (s *Site) djangoAsset(requestPath string) ([]byte, string, string, bool, bo
 	if contentType == "" {
 		return nil, "", "", false, false
 	}
-	body, err := embedded.ReadFile("internal/assets/django/" + name)
+	// Go module archives omit vendor directories. Keep Django's public URLs
+	// while reading the same upstream files from the packaged directory.
+	filename := strings.Replace(name, "/vendor/", "/vendor-assets/", 1)
+	body, err := embedded.ReadFile("internal/assets/django/" + filename)
 	if err != nil {
 		return nil, "", "", false, false
 	}

@@ -12,7 +12,10 @@ The full notice is retained in `internal/assets/django/LICENSE` and embedded in
 the compiled application. The asset endpoint also exposes that notice.
 
 Django's bundled jQuery, Select2, XRegExp and image notices are retained in their
-original asset directories. Distributors must retain the applicable notices,
+corresponding asset directories. Go module archives exclude directories named
+`vendor`, so store Django’s `js/vendor` and `css/vendor` directories as
+`js/vendor-assets` and `css/vendor-assets`. The public URLs retain Django’s
+original paths. Distributors must retain the applicable notices,
 including when distributing a compiled binary or container image. Gogo's own
 code remains under its existing license. Django does not endorse this project.
 

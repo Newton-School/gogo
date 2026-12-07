@@ -265,7 +265,7 @@ func packageModule(repo, proxy, module string) error {
 			return nil
 		}
 		if entry.IsDir() {
-			if strings.HasPrefix(entry.Name(), ".") {
+			if strings.HasPrefix(entry.Name(), ".") || entry.Name() == "vendor" {
 				return filepath.SkipDir
 			}
 			if _, e := os.Stat(filepath.Join(path, "go.mod")); e == nil {

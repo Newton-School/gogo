@@ -71,7 +71,7 @@ func TestDjangoWidgetsPreserveEveryFormKind(t *testing.T) {
 
 func TestDjangoAssetsArePublicImmutableAndTraversalSafe(t *testing.T) {
 	site, _ := newTestSite(t)
-	for _, name := range []string{"css/base.css", "css/forms.css", "js/theme.js", "js/admin/DateTimeShortcuts.js", "img/icon-yes.svg", "LICENSE"} {
+	for _, name := range []string{"css/base.css", "css/forms.css", "js/theme.js", "js/vendor/jquery/jquery.js", "js/vendor/select2/select2.full.js", "js/vendor/select2/i18n/fr.js", "css/vendor/select2/select2.css", "js/vendor/xregexp/xregexp.js", "js/admin/DateTimeShortcuts.js", "img/icon-yes.svg", "LICENSE"} {
 		path := site.djangoAssetURL() + name
 		get := perform(site, "GET", path, auth.Principal{}, nil, nil)
 		if get.Code != 200 || !strings.Contains(get.Header().Get("Cache-Control"), "immutable") || len(get.Result().Cookies()) != 0 {
@@ -85,7 +85,7 @@ func TestDjangoAssetsArePublicImmutableAndTraversalSafe(t *testing.T) {
 			t.Fatal(name, "unsafe asset method", post.Code)
 		}
 	}
-	for _, name := range []string{"../admin.css", "css/../../../../site.go", "css/./base.css", "css//base.css", "css\\base.css"} {
+	for _, name := range []string{"../admin.css", "css/../../../../site.go", "css/./base.css", "css//base.css", "css/vendor-assets/select2/select2.css", "css\\base.css"} {
 		if _, _, _, _, ok := site.djangoAsset(site.djangoAssetURL() + name); ok {
 			t.Fatal("asset traversal", name)
 		}
@@ -106,7 +106,8 @@ func TestPinnedDjangoAssetTreeIsUnmodified(t *testing.T) {
 		if err != nil {
 			return err
 		}
-		fmt.Fprintf(&manifest, "%x  %s\n", sha256.Sum256(body), strings.TrimPrefix(path, "internal/assets/django/"))
+		upstreamPath := strings.Replace(strings.TrimPrefix(path, "internal/assets/django/"), "/vendor-assets/", "/vendor/", 1)
+		fmt.Fprintf(&manifest, "%x  %s\n", sha256.Sum256(body), upstreamPath)
 		return nil
 	})
 	if err != nil {
