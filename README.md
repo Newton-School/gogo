@@ -18,12 +18,12 @@ tools only; no Gogo server, PostgreSQL, Redis, or framework `.env` is needed.
 
 ## Alpha release
 
-The rebuilt framework is published as **[v1.0.0-alpha.3](https://github.com/Newton-School/gogo/releases/tag/v1.0.0-alpha.3)**. This is a preview, not stable
-1.0 or complete Django/Celery parity. See the [release and migration notes](releases/v1.0.0-alpha.3.md)
+The rebuilt framework is published as **[v1.0.0-alpha.4](https://github.com/Newton-School/gogo/releases/tag/v1.0.0-alpha.4)**. This is a preview, not stable
+1.0 or complete Django/Celery parity. See the [release and migration notes](releases/v1.0.0-alpha.4.md)
 for all six module versions and compatibility boundaries.
 
 ```sh
-go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.3
+go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
 gogo startproject storefront --module example.com/storefront
 cd storefront
 go mod tidy

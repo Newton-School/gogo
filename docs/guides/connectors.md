@@ -9,8 +9,8 @@ The [PostgreSQL configuration](options-connectors-postgres-config.md) and [Redis
 In your client project:
 
 ```sh
-go get github.com/Newton-School/gogo/connectors/postgres@v1.0.0-alpha.3
-go get github.com/Newton-School/gogo/connectors/redis@v1.0.0-alpha.3
+go get github.com/Newton-School/gogo/connectors/postgres@v1.0.0-alpha.4
+go get github.com/Newton-School/gogo/connectors/redis@v1.0.0-alpha.4
 ```
 
 `startproject` already includes PostgreSQL. Install Redis only if a selected service needs it. Use `async/redis` from the optional Async module for durable task infrastructure, not the Core Redis connector alone.
