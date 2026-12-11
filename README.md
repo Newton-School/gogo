@@ -13,7 +13,7 @@ a database-backed API, and Docker on one page. Each feature page contains exampl
 options, detailed contracts and its Go API reference. The [feature map](docs/guides/features.md)
 links to the setup, examples, and limitations for each feature family.
 To preview the production site with local full-text search, run `make docs` then
-`make docs-serve`. Node.js 20+, npm, Python 3.10+, and Go are documentation-build
+`make docs-serve`. Node.js 20.19+ on the 20.x line or Node.js 22.12+, npm, Python 3.10+, and Go are documentation-build
 tools only; no Gogo server, PostgreSQL, Redis, or framework `.env` is needed.
 
 ## Alpha release

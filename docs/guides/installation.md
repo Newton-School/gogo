@@ -6,7 +6,7 @@ Choose one starting point. You do not need Node.js, Python, or the documentation
 | --- | --- | --- |
 | Explore a complete application | Git and Docker with Compose v2 | [Run the example](showcase.md) |
 | Create your own application | Go 1.26.12+, PostgreSQL 16+ or Docker | [Create a project](quickstart.md) |
-| Read the docs locally | Go, Node.js 20+, npm, Python 3.10+ | Follow the repository's documentation README |
+| Read the docs locally | Go, Node.js 20.19+ on the 20.x line or Node.js 22.12+, npm, Python 3.10+ | Follow the repository's documentation README |
 
 Redis is needed only for the integrations that select it. Admin and Async are optional. The first tutorial uses only Core and PostgreSQL.
 
