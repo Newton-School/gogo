@@ -208,7 +208,7 @@ func TestGenericTodayArchiveFailuresNeverEmitOrQuery(t *testing.T) {
 				o.Clock = func() time.Time { return time.Date(9999, 12, 31, 23, 0, 0, 0, time.UTC) }
 			case "ambiguous midnight":
 				o.Templates.LocaleResolver = genericDateResolver(t, "America/Havana")
-				o.Clock = func() time.Time { return time.Date(2026, 11, 1, 12, 0, 0, 0, time.UTC) }
+				o.Clock = func() time.Time { return time.Date(2020, 11, 1, 12, 0, 0, 0, time.UTC) }
 				want = 404
 			}
 			w := genericTodayServe(t, o, httptest.NewRequest("GET", "/today", nil).WithContext(ctx))
