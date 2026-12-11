@@ -63,7 +63,7 @@ data, service-to-service HTTP calls and Redis-backed background tasks.
 
 ## Contributor checks
 
-Go 1.26.8 or newer is required by every module and generated client. Use a
+Go 1.26.12 or newer is required by every module and generated client. Use a
 current patched toolchain: older Go 1.26 releases include filesystem-confinement
 and HTTP/template security issues ([Go release history](https://go.dev/doc/devel/release)).
 The Go command can select the required toolchain automatically; no global Go

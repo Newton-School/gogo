@@ -1,5 +1,5 @@
 # Build for the container platform; never bake .env into the image.
-FROM golang:1.26.8-alpine AS build
+FROM golang:1.26.12-alpine AS build
 WORKDIR /src
 ENV CGO_ENABLED=0 GOWORK=off
 COPY go.mod go.sum ./

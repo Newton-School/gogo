@@ -25,7 +25,7 @@ func TestCoreTasksExternalConsumerWithoutAsync(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	module := fmt.Sprintf("module example.com/core-task-client\n\ngo 1.26.8\n\nrequire github.com/Newton-School/gogo v0.0.0\n\nreplace github.com/Newton-School/gogo => %q\n", root)
+	module := fmt.Sprintf("module example.com/core-task-client\n\ngo 1.26.12\n\nrequire github.com/Newton-School/gogo v0.0.0\n\nreplace github.com/Newton-School/gogo => %q\n", root)
 	files := map[string][]byte{"go.mod": []byte(module), "go.sum": checksums, "client.go": []byte(coreTaskConsumer), "client_test.go": []byte(coreTaskConsumerTest)}
 	for name, value := range files {
 		if strings.HasSuffix(name, ".go") {

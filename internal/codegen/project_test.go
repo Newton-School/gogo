@@ -15,7 +15,7 @@ func TestProjectAppAndPreserveExisting(t *testing.T) {
 		t.Fatal(err)
 	}
 	module, err := os.ReadFile(filepath.Join(dir, "go.mod"))
-	if err != nil || !strings.Contains(string(module), "\ngo 1.26.8\n") {
+	if err != nil || !strings.Contains(string(module), "\ngo 1.26.12\n") {
 		t.Fatal("generated project must require the patched Go toolchain", err)
 	}
 	if strings.Count(string(module), " "+version.Module+"\n") != 2 {

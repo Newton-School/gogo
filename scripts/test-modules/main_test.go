@@ -19,7 +19,7 @@ func TestValidateRepositoryRoot(t *testing.T) {
 		{name: "public modules only"},
 		{name: "missing root module", change: "go.mod", remove: true, wantErr: true},
 		{name: "unrelated root module", change: "go.mod", content: "module example.com/other\n", wantErr: true},
-		{name: "missing module declaration", change: "go.mod", content: "go 1.26.8\n", wantErr: true},
+		{name: "missing module declaration", change: "go.mod", content: "go 1.26.12\n", wantErr: true},
 		{name: "missing optional module checkout", change: "admin/go.mod", remove: true, wantErr: true},
 		{name: "wrong nested module", change: "async/redis/go.mod", content: "module example.com/other\n", wantErr: true},
 		{name: "quoted module with comments", change: "go.mod", content: "// Module declaration\nmodule \"" + modulePath + "\" // root\n"},

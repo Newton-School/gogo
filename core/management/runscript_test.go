@@ -23,7 +23,7 @@ func scriptProject(t *testing.T, source string) Project {
 	t.Setenv("GOWORK", "off")
 	root := t.TempDir()
 	for name, data := range map[string]string{
-		"go.mod":         "module example.com/script-test\n\ngo 1.26.8\n",
+		"go.mod":         "module example.com/script-test\n\ngo 1.26.12\n",
 		"maintenance.go": source,
 	} {
 		if err := os.WriteFile(filepath.Join(root, name), []byte(data), 0600); err != nil {

@@ -43,7 +43,7 @@ are listed in `admin/THIRD_PARTY_NOTICES.md` and stored beside the assets.
   possible consumer binary or development tool. Generate that inventory from
   the exact build and dependency graph being distributed.
 - The Go compiler and standard library have their own
-  [Go 1.26.8 license](https://github.com/golang/go/blob/go1.26.8/LICENSE) and
+  [Go 1.26.12 license](https://github.com/golang/go/blob/go1.26.12/LICENSE) and
   per-source notices. They are not included in the module inventory above.
 - PostgreSQL and Redis server installations are external services, not bundled
   artifacts. The `go-redis` client license above is not a Redis server license.

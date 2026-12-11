@@ -174,7 +174,7 @@ credentials exported inside the main process and is not the supported command pa
 
 ## Run natively without Docker
 
-Prerequisites: Go 1.26.8, a dedicated PostgreSQL database and Redis 7.2+ with `maxmemory-policy noeviction`. Development Redis must be loopback. Production connectors require their TLS/authentication/durability policies; this example is not a deployment recipe.
+Prerequisites: Go 1.26.12, a dedicated PostgreSQL database and Redis 7.2+ with `maxmemory-policy noeviction`. Development Redis must be loopback. Production connectors require their TLS/authentication/durability policies; this example is not a deployment recipe.
 
 1. Copy `.env.example` to `.env` if needed. Keep `.env` private. Set `GOGO_DATABASE_URL`, `GOGO_REDIS_URL` and a random `GOGO_SECRET_KEY` of at least 32 bytes. Never use the example database for existing application data. `GOGO_SHOWCASE_SCHEMA` must already exist; it defaults to `public` in your dedicated database. Select a dedicated Redis database in the URL, such as `redis://127.0.0.1:6379/1`. Gogo adds no application namespace prefix. All processes sharing Redis state must select the same database. Redis Cluster supports only database 0 and requires a separate cluster for application isolation.
 2. Set `GOGO_SHOWCASE_ADMIN_IDENTIFIER` and `GOGO_SHOWCASE_ADMIN_PASSWORD` in `.env` for the one-time administrator command. Passwords require at least 12 characters and cannot be entirely numeric. No password is accepted as a command-line argument or printed.

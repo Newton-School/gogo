@@ -7,7 +7,7 @@ expose a Storage handle or a client-selected key as an authorization boundary.
 
 Create an existing, dedicated directory with mode `0700`, then call
 `files.NewLocal(files.LocalConfig{Directory: directory})`. The initial provider
-supports Linux and macOS with the project's patched Go 1.26.8 minimum. Other
+supports Linux and macOS with the project's patched Go 1.26.12 minimum. Other
 platforms return `ErrStorageCapabilityUnavailable`.
 
 The application administrator owns the root and its ancestors. They must not be

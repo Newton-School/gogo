@@ -1,6 +1,6 @@
 module github.com/Newton-School/gogo/admin
 
-go 1.26.8
+go 1.26.12
 
 require github.com/Newton-School/gogo v1.0.0-alpha.4
 

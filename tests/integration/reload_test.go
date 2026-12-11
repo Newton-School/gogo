@@ -295,7 +295,7 @@ func newReloadHarness(t *testing.T) *reloadHarness {
 		t.Fatal(err)
 	}
 	for name, contents := range map[string]string{
-		"go.mod":  fmt.Sprintf("module example.com/reload-bootstrap\n\ngo 1.26.8\nrequire github.com/Newton-School/gogo v0.0.0\nreplace github.com/Newton-School/gogo => %q\n", framework),
+		"go.mod":  fmt.Sprintf("module example.com/reload-bootstrap\n\ngo 1.26.12\nrequire github.com/Newton-School/gogo v0.0.0\nreplace github.com/Newton-School/gogo => %q\n", framework),
 		"go.sum":  string(checksums),
 		"main.go": "package main\nimport gogo \"github.com/Newton-School/gogo\"\nfunc main(){gogo.Main(gogo.Project{Name:\"reload-bootstrap\"})}\n",
 	} {

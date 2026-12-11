@@ -4,7 +4,7 @@ Create a project, add a model, generate a migration, and run the server. This is
 
 ## Before you start
 
-- Go **1.26.8 or newer**, as required by this release's `go.mod`.
+- Go **1.26.12 or newer**, as required by this release's `go.mod`.
 - A dedicated PostgreSQL database you are allowed to change.
 - A terminal with Go's executable directory on `PATH`.
 
