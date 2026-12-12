@@ -425,6 +425,13 @@ def consolidate_pages(pages, sections, revision, extra_page_ids=()):
             heading_line, _, contract = body.partition("\n")
             if not heading_line.startswith("# "):
                 raise ValueError("Missing technical article heading: " + source)
+            # The readable request flow is in the recipe. Keep the original
+            # diagram available to copy without showing raw graph syntax first.
+            contract = re.sub(
+                r"^```mermaid\n.*?^```$",
+                r"<details>\n<summary>Request flow diagram source (Mermaid)</summary>\n\n\g<0>\n\n</details>",
+                contract, flags=re.M | re.S,
+            )
             body = f"{heading_line}\n\n{recipe}\n\n## Behavior and limits\n\n{contract.lstrip()}"
         body = expand(body, revision, page_sources, known_ids)
         seen, mapping = {}, {}

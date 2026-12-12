@@ -29,7 +29,11 @@ Register allowed message types and limits before accepting traffic. Check both o
 
 The WebSocket package exposes an explicit shutdown contract. Stop admitting connections, drain/close existing sessions and only then release resources they use. Ordinary HTTP shutdown alone is not proof that upgraded connections are finished.
 
-See the WebSocket recipe for typed wiring. Its compile-only example does not claim a browser/socket integration run.
+Start with a message that echoes up to 200 bytes of text. The callback rejects an oversized payload before the handler runs.
+
+{{snippet examples/showcase/recipes/websocket/example_test.go echo-message}}
+
+See the [complete WebSocket example](detail-core-http-websocket.md) for origin checks, authorization and the protocol the client must negotiate.
 
 ## Async versus goroutines
 

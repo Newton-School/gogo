@@ -14,6 +14,7 @@ func Example_syndicationRenderer_Handler() {
 	// This example publishes one fixed, public announcement. A database-backed
 	// application must apply publication/scope filters before projecting items,
 	// then recheck its trusted publication authority in Policy.Item.
+	// docs:begin news-feed
 	renderer, err := syndication.New(syndication.Config{
 		Origin: "https://example.test", Format: syndication.Atom1{},
 		Policy: syndication.Policy{Item: func(_ context.Context, item syndication.Item) error {
@@ -26,6 +27,7 @@ func Example_syndicationRenderer_Handler() {
 	if err != nil {
 		panic(err)
 	}
+	// docs:end news-feed
 	handler, err := renderer.Handler(func(_ context.Context, limit int) (syndication.Feed, error) {
 		updated := time.Date(2026, 1, 1, 12, 0, 0, 0, time.UTC)
 		items := []syndication.Item{{ID: "urn:announcement:launch", Title: "Launch", Link: "/news/launch", Updated: updated}}

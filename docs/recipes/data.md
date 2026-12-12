@@ -123,3 +123,15 @@ Call this from the [transaction callback](transactions.md) with its context, the
 {{snippet docs/examples/operations_test.go invalidate}}
 
 Rollback discards the callback. After commit, a cache error cannot undo the product update. Reconcile the cache separately. If a change affects multiple pages, include all affected keys or use a versioned key strategy.
+
+# detail-core-serialization-readme
+
+Before importing a fixture, validate it against the target schema and the caller’s permissions. A dry run uses a database transaction, so point it at a database you control.
+
+## Check a JSON fixture
+
+Create a `serialization.Fixtures` instance for a registered `notes.Note` profile with a non-automatic primary key and import enabled. Use the [example fixture](fixtures.md#fixture-shape-and-commands) as the reader input.
+
+{{snippet docs/examples/pages_test.go validate-fixture}}
+
+After a successful dry run, expect `DryRun` to be true and `Committed` to be false. The database performs the checks and rolls back. Reopen the input before a real import, since the first pass consumes the reader.

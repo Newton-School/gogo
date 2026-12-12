@@ -77,3 +77,31 @@ go run manage.go collectstatic
 ```
 
 First confirm which source wins, then inspect the dry run. The final command publishes the fingerprinted assets and manifest. Use the manifest to resolve URLs instead of hardcoding a content hash.
+
+# detail-core-contrib-sitemaps-readme
+
+Publish a sitemap index and a page of public announcements. The index points crawlers to a particular revision of a page. A private announcement must never appear in the manifest or the returned XML.
+
+## Serve the news section
+
+The [complete sitemap example](contrib.md#create-a-sitemap) constructs `renderer` with a canonical origin and an entry policy. Its `announcementPages` provider publishes one page with the key `launch`.
+
+{{snippet examples/showcase/recipes/sitemaps/example_test.go news-sitemap}}
+
+1. Request `/sitemap.xml` to retrieve the index of authorized sections.
+2. Follow `/sitemap-news.launch.xml` to load the exact published revision.
+3. Both requests return `200` with an ETag. Send that ETag in `If-None-Match` to check for changes. Gogo rechecks access before returning `304`.
+
+# detail-core-contrib-syndication-readme
+
+Publish a feed that readers can subscribe to from a news application. The source selects public items and the renderer applies the publication policy again before encoding the document.
+
+## Publish an Atom feed
+
+This example deliberately exposes just one announcement. Replace the fixed ID check with your application’s publication policy when serving database records.
+
+{{snippet examples/showcase/recipes/syndication/example_test.go news-feed}}
+
+1. Load public announcements in a stable order, respecting the limit the renderer passes to the source.
+2. Register the [feed handler](contrib.md#publish-a-feed) on `/news/feed.xml`.
+3. Send a GET request. The example returns `200` with the media type `application/atom+xml`. To publish RSS instead, select `syndication.RSS2{}`.

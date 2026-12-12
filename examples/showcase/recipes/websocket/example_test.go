@@ -13,6 +13,7 @@ import (
 )
 
 func Example_websocketNewWebSocket() {
+	// docs:begin echo-message
 	type message struct {
 		Text string `json:"text"`
 	}
@@ -25,6 +26,7 @@ func Example_websocketNewWebSocket() {
 	if err != nil {
 		panic(err)
 	}
+	// docs:end echo-message
 	socket, err := ghttp.NewWebSocket(ghttp.WebSocketOptions{
 		Origins: []string{"https://app.example.test"}, Messages: []ghttp.WebSocketMessageDefinition{definition},
 		Authorize: func(r *http.Request) error {

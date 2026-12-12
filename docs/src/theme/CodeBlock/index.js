@@ -4,7 +4,8 @@ import CodeBlock from '@theme-original/CodeBlock';
 const labels = {
   sh: 'Terminal', shell: 'Terminal', bash: 'Terminal', console: 'Terminal',
   go: 'Go', sql: 'SQL', json: 'JSON', yaml: 'YAML', toml: 'TOML',
-  dotenv: '.env', ini: 'INI', html: 'HTML', http: 'HTTP',
+  dotenv: '.env', env: '.env', ini: 'INI', html: 'HTML', http: 'HTTP',
+  django: 'Template', mermaid: 'Mermaid',
   docker: 'Dockerfile', dockerfile: 'Dockerfile', text: 'Text',
 };
 

@@ -48,6 +48,7 @@ func Example_sitemapsRenderer_Handler() {
 	if err != nil {
 		panic(err)
 	}
+	// docs:begin news-sitemap
 	handler, err := renderer.Handler([]sitemaps.Section{{Name: "news", Provider: announcementPages{}}}, sitemaps.HandlerOptions{
 		Authorize: func(_ context.Context, section string) error {
 			if section != "news" {
@@ -59,6 +60,7 @@ func Example_sitemapsRenderer_Handler() {
 	if err != nil {
 		panic(err)
 	}
+	// docs:end news-sitemap
 	for _, path := range []string{"/sitemap.xml", "/sitemap-news.launch.xml"} {
 		response := httptest.NewRecorder()
 		handler.ServeHTTP(response, httptest.NewRequest("GET", "https://example.test"+path, nil))

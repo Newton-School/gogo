@@ -31,11 +31,29 @@ Stored page content is not automatically trusted HTML. Use explicit rendering an
 
 ### Create a sitemap
 
+Register a section for public announcements. The provider exposes a stable page key and revision. The renderer checks access before publishing the section.
+
+{{snippet examples/showcase/recipes/sitemaps/example_test.go news-sitemap}}
+
+<details>
+<summary>Complete sitemap provider, XML handler and pagination example</summary>
+
 {{code examples/showcase/recipes/sitemaps/example_test.go}}
+
+</details>
 
 ### Publish a feed
 
+Publish a single news item as Atom. The example permits exactly one public ID. Use the current publication state of each item in a database-backed feed.
+
+{{snippet examples/showcase/recipes/syndication/example_test.go news-feed}}
+
+<details>
+<summary>Complete Atom source, policy, route and response test</summary>
+
 {{code examples/showcase/recipes/syndication/example_test.go}}
+
+</details>
 
 Run these from the showcase directory with `go test -v ./recipes/sitemaps ./recipes/syndication`. The examples use explicit public sources; replace them with properly scoped database reads in a real application, not an unrestricted model scan.
 

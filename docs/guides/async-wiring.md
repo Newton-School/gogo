@@ -81,7 +81,7 @@ The simple task accepts `21` and returns `42`. The task ID confirms admission. I
 
 ## Publish from your own handler or service
 
-Once `tasks` and `client` are the initialized values above:
+Use the task registry and client from `taskRuntime` to submit a job with the caller’s context.
 
 ```go
 result, err := tasks.Double.Delay(ctx, client, 21)
@@ -93,6 +93,6 @@ taskID := result.Receipt.ID
 
 Return the task ID to the caller through your API and query retained results through an authorized path. Do not wait synchronously inside a worker for work on the same pool. For an HTTP request, decide explicitly whether waiting fits the request deadline or the API should return 202.
 
-Retries can repeat side effects. An order/payment/email task needs application-level idempotency; task result fencing alone does not prevent a provider call from happening twice.
+Retries can repeat side effects. For example, give a payment provider the same idempotency key on each retry so a job cannot collect the same payment twice.
 
-Next: [workflow and schedule recipes](async-recipes.md), [recovery](scheduling.md), and [production process separation](deployment.md).
+Continue with [workflow and schedule recipes](async-recipes.md), [recovery](scheduling.md) or [deployment](deployment.md).

@@ -1,10 +1,12 @@
 # Run the showcase
 
-The showcase is the quickest way to explore Gogo: one local application with PostgreSQL models, migrations, Admin, public APIs, forms, field inventories, Redis cache/sessions, Async worker/Beat processes and a task dashboard. Use the `v1.0.0-alpha.4` checkout for a release-matched sample. Default workspace mode builds against that checkout's framework sources; the sample's module dependencies also pin alpha.3.
+Explore a working application with PostgreSQL, a product API, staff accounts, forms and background jobs. Docker Compose starts the web process, a Redis worker and a scheduler. Use the links below to test each feature in the running application.
 
 ## Start locally
 
-From a checkout of this repository:
+Use the `v1.0.0-alpha.4` checkout to match these examples. In workspace mode the application builds against the framework in that checkout. Its `go.mod` pins the same release for all six modules.
+
+From the repository root, run the following commands.
 
 ```sh
 cd examples/showcase

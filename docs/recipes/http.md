@@ -93,3 +93,58 @@ Import `core/http` as `views`. Supply a scoped, paginated list configuration and
 {{snippet docs/examples/operations_test.go dated-archive}}
 
 With `AllowEmpty` enabled, an empty first page can still render the calendar. Leave it disabled when a day without entries should return **404**. The configured clock also limits future entries unless you opt in to them.
+
+# detail-core-http-generic
+
+Use a template view for pages that only read data. A public help page needs a template and an explicit access decision. Use a redirect view when the requested page has moved.
+
+## Render a help page
+
+Import `core/http` as `views` alongside `core/templates` and Go’s `net/http`. This self-contained handler keeps its template in memory.
+
+{{snippet docs/examples/pages_test.go help-page}}
+
+Register the returned handler for `GET /help/`. A successful request returns `200 OK` with `<h1>Catalog help</h1>`. For a private page, check the authenticated principal and its permissions inside `Authorize` before building the template context.
+
+# detail-core-http-generic-create
+
+Let a signed-in editor create a product using a form that accepts only a name and a price. Set publication state on the server so an editor cannot bypass the publishing process by adding a form input.
+
+## Limit form inputs
+
+Import `core/http` as `views`. Set up the product store, model, factory, template loader, request authorization, model policy, scope and `ValidateWrite` in `options`. Supply a `Prepare` callback for server-owned fields.
+
+{{snippet docs/examples/pages_test.go create-page}}
+
+Mount the handler for GET and POST. Use the form template below to include the CSRF token. A valid submission creates the row and redirects to `/catalog/`. Check that submitting a forged `published` field cannot publish a draft.
+
+# detail-core-http-generic-update
+
+Give a pricing team a form for one product. Only the price is editable. The server resolves the product from a trusted route and checks access to the existing record and the proposed change.
+
+## Update the selected product
+
+Import `core/http` as `views`. Pass the same store, model, template loader, factory and access checks used for [creation](detail-core-http-generic-create.md), with a change policy. Decode the route parameter in `key`, returning a map keyed by the primary-key field name. Return `views.ErrInvalidLookup` for malformed IDs.
+
+{{snippet docs/examples/pages_test.go update-page}}
+
+Fetch the form, submit a new price with the CSRF token and read the record again. Confirm that the name and publication state are unchanged. If the product was removed, the handler must leave it missing.
+
+# detail-core-http-websocket
+
+Use a WebSocket when a client needs to exchange multiple messages over a live connection. Define what each message contains and which actions an authenticated caller can take.
+
+## Register an echo message
+
+In this example, version 1 of `echo` accepts a text field of up to 200 bytes. The first function validates input. The second returns the same typed value.
+
+{{snippet examples/showcase/recipes/websocket/example_test.go echo-message}}
+
+Pass the definition to `NewWebSocket` with the allowed origins, initial connection policy and message policy. A successful handshake by itself cannot authorize future messages. The example below demonstrates configuration and checks the protocol name.
+
+<details>
+<summary>Complete example with origin and message checks</summary>
+
+{{code examples/showcase/recipes/websocket/example_test.go}}
+
+</details>
