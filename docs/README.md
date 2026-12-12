@@ -118,21 +118,48 @@ Keep known limitations and integration requirements visible. Document new produc
 
 ## Publish on GitHub Pages
 
-[Publish Docs](../.github/workflows/publish-docs.yml) deploys one current site at [newton-school.github.io/gogo](https://newton-school.github.io/gogo/). Regular pushes, tag pushes and pull requests do not publish it.
+[Publish Docs](../.github/workflows/publish-docs.yml) deploys one combined site to [newton-school.github.io/gogo](https://newton-school.github.io/gogo/). Edit [publication.json](publication.json) before a release to choose the editions. There is no rule based on major, minor, patch or prerelease numbers.
+
+| Field | Effect |
+| --- | --- |
+| `latest` | Serves this tag at `/gogo/docs/`. When it matches the checkout, the main site uses the working guides and generated API reference. Otherwise it loads the selected release snapshot. |
+| `published` | Lists the tags that get a version menu entry and a permanent route such as `/gogo/docs/v1.0.0/installation/`. Their links, navigation and search stay in that edition. |
+| `store` | Selects the releases that include a checksummed documentation source archive. Every published tag must have one. Storing a release alone adds no URL. Removing a tag from the list never deletes a released asset. |
+
+For example, to replace the main guides with a patch and keep only the 1.0.0 snapshot, prepare 1.0.1 with this configuration.
+
+```json
+{
+  "latest": "v1.0.1",
+  "published": ["v1.0.0"],
+  "store": ["v1.0.0"]
+}
+```
+
+To keep a patch available offline without a permanent URL, add its tag to `store` only. To skip a documentation update, leave the new tag out of all three fields. A release omitted from `store` has no saved documentation archive. If the next checkout needs to rebuild an older main edition, that edition must have a snapshot. Choose removals explicitly because dropping a published URL breaks bookmarks.
+
+### Build locally
+
+```sh
+make docs                         # Configured site, including version selector
+make docs DOCS_VERSION=working    # Local source and selected editions
+make docs DOCS_VERSION=v1.0.0     # One release at the local root
+make docs-serve
+```
+
+Open http://127.0.0.1:3000/. Fetch the relevant Git tags before loading historical releases. The builder downloads the public archive and checksums with curl and verifies the SHA-256, tag and Git commit. For an offline archive, set `DOCS_ARCHIVES` to an absolute directory containing `v1.0.0/gogo-docs-v1.0.0.tar.gz` and `v1.0.0/checksums.txt`. Missing or mismatched snapshots stop publication. Local previews never publish anything.
+
+Before tagging, `make docs-snapshot OUT=/absolute/output/directory` generates a source archive only for a selected tag. Use an existing empty directory. The archive contains guides, API references, sidebars, routes and revision metadata. The shared Docusaurus theme builds the editions together. Generated directories, including `versioned_docs` and `versioned_sidebars`, stay out of Git.
 
 ### Publish a documentation fix
 
-1. Push the reviewed documentation changes to `master`.
-2. Open [Actions → Publish Docs](https://github.com/Newton-School/gogo/actions/workflows/publish-docs.yml), choose **Run workflow** and select `master`.
-3. Leave both release fields blank and click **Run workflow**. This publishes the selected commit without creating a tag or changing the Go version.
-4. Check the deployment result and compare [version.json](https://newton-school.github.io/gogo/version.json) with the commit in the run title.
+1. Push reviewed changes to `master`. Check that the working version matches `latest` when correcting the main guides.
+2. Open [Actions → Publish Docs](https://github.com/Newton-School/gogo/actions/workflows/publish-docs.yml) and select **Run workflow** on `master`.
+3. Leave the recovery fields blank and run it. The equivalent CLI command is `gh workflow run publish-docs.yml --ref master`.
+4. Compare [versions.json](https://newton-school.github.io/gogo/versions.json) with the intended main and pinned editions. A documentation fix leaves tagged snapshots unchanged.
 
-The equivalent command from the repository is `gh workflow run publish-docs.yml --ref master`.
+### Release and recovery
 
-### Publish with a release
+Publishing a selected root GitHub release schedules a second run on `master` because the Pages environment only allows that branch. Follow **Publish docs for …** through deployment. Pushes and pull requests alone do not publish. Run `make docs-site` locally to reproduce the Pages checks under `/gogo/`. Use `make docs` to return to the local root.
 
-Publishing a root GitHub release, including a prerelease, queues **Publish Docs** automatically. The Pages environment allows only `master`, so the release event starts a second run on that branch with the root tag and commit. The build checks the release, tag, ancestry and version before building the exact released commit. Follow the **Publish docs for …** run through deployment. The **Queue docs for …** run only schedules it.
-
-Both paths run `DOCS_TARGET=github-pages make docs-check` and `npm --prefix docs audit`, upload only `docs/build/` and check the live version and commit. Use the same commands locally to check the production URLs under `/gogo/`. Run `make docs` again before previewing at `/`.
-
-If publication fails, inspect the failed step and check the live commit before retrying. The two release fields are for recovering a missing release deployment with its original tag and full commit SHA. Avoid overwriting a newer deployment. A fix that needs a new commit can use the documentation-only workflow.
+If publication fails, inspect the failed step and live revisions first. The two recovery inputs accept the original root release tag and full commit SHA. Avoid overwriting a later deployment. Never recreate tags or replace released assets to retry deployment.

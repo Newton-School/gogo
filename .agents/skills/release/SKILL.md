@@ -21,8 +21,9 @@ Use `VERSION` without the leading v and `TAG=v$VERSION`. All six modules share t
 
 1. Set `internal/version/version.go`. Align public, example and integration module requirements and `go.work` versioned replacements. Keep local replacements out of published manifests. Check CLI output and generated project pins.
 2. Search for the previous version with `git grep -F`. Update current README files, guides, installation commands for each module, examples and third-party notices. Review the introduction, troubleshooting and compatibility guidance for channel changes, especially when leaving preview. Preserve historical notes and migration examples. The docs generator reads `internal/version.Module`. If the website version differs, run `npm --prefix docs version "$VERSION" --no-git-tag-version --ignore-scripts` and review both package files.
-3. Add the changelog entry in `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
-4. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
+3. Read [publication.json](../../../docs/publication.json) and the [publishing guide](../../../docs/README.md#publish-on-github-pages). Follow the owner's explicit choices. `latest` selects the main site, `published` selects permanent URLs and `store` selects release archives. A tag in `published` must also be in `store`. Replacing only the main docs requires changing only `latest`. Never infer retention or publication from the release number. Preserve the existing selection if the owner gives no new direction. Confirm that any selected older editions have verified archives. If the new tag is absent from all three fields, ship the framework without a docs upload or deployment.
+4. Add the changelog entry in `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
+5. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
 
 ## 3. Verify the release candidate
 
@@ -36,17 +37,16 @@ GOFLAGS=-count=1 make test
 go test -race -count=1 ./examples/showcase/...
 make test-integration
 make test-modules
-DOCS_TARGET=github-pages make docs-check
+make docs-site
 jq -e --arg tag "$TAG" --arg sha "$SHA" \
-  '.version == $tag and .sourceRevision == $sha' docs/build/version.json
-npm --prefix docs audit
+  '.version == $tag and .sourceRevision == $sha' docs/.generated/coverage.json
 make audit-dependencies
 go run ./cmd/gogo version
 ```
 
 Use disposable PostgreSQL 16+ and Redis 7.2+ fixtures for integration and affected connector suites. Scope provider test settings to those commands. Verify docs and generated examples at the final revision. Check the old application and a fresh install, including independent service generation and Admin's embedded assets. Examine audit findings and migration or rollback requirements. Never weaken a check to force a release.
 
-## 4. Build and inspect the eight assets
+## 4. Build and inspect the selected assets
 
 Set `OUT` to an empty absolute temporary directory. From clean `$SHA` build these six files with the pinned Go toolchain.
 
@@ -64,7 +64,18 @@ done
 
 Verify each target, clean source revision and dependencies. Run the host binary's `version` and `startproject` commands. Check the raw version and pins. Ensure binaries and generated files contain no contributor instructions or local paths.
 
-Build `licenses.txt` following the preceding asset's format. Include the tag, source revision, toolchain, Gogo license, Go license and actual bundled third-party versions, licenses and patent grants. Determine dependencies from the new binaries and module sources. In `$OUT` run `shasum -a 256 gogo_* licenses.txt > checksums.txt` and `shasum -a 256 -c checksums.txt`. Verify exactly six binaries, licenses and checksums.
+Build `licenses.txt` following the preceding asset's format. Include the tag, source revision, toolchain, Gogo license, Go license and actual bundled third-party versions, licenses and patent grants. Determine dependencies from the new binaries and module sources. Run `make docs-snapshot OUT="$OUT"`. This creates `gogo-docs-$TAG.tar.gz` only for a tag in `store`. Check the archive's coverage metadata against the exact tag and commit. Confirm the generated guides, sidebars and routes are present.
+
+```bash
+assets=("$OUT"/gogo_* "$OUT/licenses.txt")
+if jq -e --arg tag "$TAG" '.store | index($tag) != null' docs/publication.json >/dev/null; then
+  assets+=("$OUT/gogo-docs-$TAG.tar.gz")
+fi
+(cd "$OUT" && shasum -a 256 "${assets[@]##*/}" > checksums.txt && shasum -a 256 -c checksums.txt)
+assets+=("$OUT/checksums.txt")
+```
+
+Verify eight files for a normal release or nine with a selected archive. Never attach unselected files.
 
 ## 5. Publish only on explicit release authority
 
@@ -81,20 +92,20 @@ done
 git push --atomic origin "$SHA:refs/heads/master" "${refs[@]}"
 ```
 
-Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verify-tag --title "Gogo $TAG" --notes-file "releases/$TAG.md" "$OUT"/gogo_* "$OUT/licenses.txt" "$OUT/checksums.txt"` with `--prerelease --latest=false` for prereleases or `--latest` for a new current stable version. Publish only the root GitHub release.
+Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verify-tag --title "Gogo $TAG" --notes-file "releases/$TAG.md" "${assets[@]}"` with `--prerelease --latest=false` for prereleases or `--latest` for a new current stable version. Publish only the root GitHub release.
 
-Publishing that release automatically starts **Publish Docs** for both stable releases and prereleases. The release event queues a run on `master` for the GitHub Pages environment. That run builds the tagged commit. Do not start a second publication or deploy client applications.
+Only a tag selected as `latest` or in `published` triggers a site deployment. The release event checks the selection automatically. The release event queues a run on `master` for the GitHub Pages environment. That run builds the tagged commit. Do not start a second publication or deploy client applications.
 
 ## 6. Verify delivery and recover safely
 
-- Compare `gh release view` with the intended channel, notes and eight filenames. Download the published files into another empty directory. Compare the local and published manifests, verify all seven hashes and run the downloaded host CLI.
+- Compare `gh release view` with the intended channel, notes and all selected filenames. Download the published files into another empty directory. Compare the local and published manifests, verify all listed hashes and run the downloaded host CLI.
 - With `GOWORK=off`, an empty module cache and a temporary `GOBIN`, download each public module via `go mod download -json MODULE@$TAG`. Inspect versions, checksums, ZIP contents and revision when available. Verify required Admin assets and exclusion of contributor files. Install `github.com/Newton-School/gogo/cmd/gogo@$TAG`, run `gogo version` and test a new project, app and service against published dependencies with no local replacements.
 - For proxy lag, retry with bounded delays. Report direct availability separately from proxy availability. Never disable checksum verification, move a tag, overwrite a published asset or reuse a version for changed source.
 - On resumption compare local and remote tag targets, release state and hashes first. Reuse verified matches. Complete only missing authorized steps at the same SHA. Stop on a conflicting tag or asset and report what needs a new version. Never rerun the fresh tag loop blindly.
 
 ### Verify the documentation
 
-Find the `workflow_dispatch` run titled `Publish docs for $TAG at $SHA` created by this release. The initial queue run alone does not confirm deployment. Allow time for dispatch and inspect the release event run if the publishing run is missing.
+For a release outside `latest` and `published`, confirm the release workflow intentionally skipped deployment and stop the site checks. Report any archive uploaded separately. Otherwise find the `workflow_dispatch` run titled `Publish docs for $TAG at $SHA` created by this release. The initial queue run alone does not confirm deployment. Allow time for dispatch and inspect the release event run if the publishing run is missing.
 
 ```sh
 gh run list --workflow publish-docs.yml --event workflow_dispatch \
@@ -106,9 +117,13 @@ Set `RUN_ID` to the matching run's `databaseId`. Require success and verify the 
 ```sh
 gh run watch "$RUN_ID" --exit-status
 SITE=https://newton-school.github.io/gogo
-curl -fsSL "$SITE/version.json?rev=$SHA" | jq -e --arg tag "$TAG" --arg sha "$SHA" \
-  '.version == $tag and .sourceRevision == $sha'
-curl -fsSL "$SITE/docs/installation/" | grep -F "gogo/cmd/gogo@$TAG" > /dev/null
+curl -fsSL "$SITE/versions.json?rev=$SHA" | jq -e --slurpfile expected docs/build/versions.json '. == $expected[0]'
+if jq -e --arg tag "$TAG" '.latest == $tag' docs/publication.json >/dev/null; then
+  curl -fsSL "$SITE/docs/installation/" | grep -F "gogo/cmd/gogo@$TAG" > /dev/null
+fi
+if jq -e --arg tag "$TAG" '.published | index($tag) != null' docs/publication.json >/dev/null; then
+  curl -fsSL "$SITE/docs/$TAG/installation/" | grep -F "gogo/cmd/gogo@$TAG" > /dev/null
+fi
 ```
 
 If publication failed, inspect the logs and the current site first. Retry a transient failure with `gh run rerun "$RUN_ID"` only while this is still the intended version and no newer site would be overwritten. If dispatch failed and no publishing run exists, use `gh workflow run publish-docs.yml --ref master -f release_tag="$TAG" -f release_sha="$SHA"` after verifying the published release and tag. Never recreate a release to retry its docs. For fixes requiring new source, follow the [docs-only publication instructions](../../../docs/README.md#publish-on-github-pages) with authorization.
