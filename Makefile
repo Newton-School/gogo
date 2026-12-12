@@ -25,7 +25,9 @@ help:
 	@printf '\n%s\n' 'Documentation:'
 	@printf '  %-22s %s\n' \
 		'docs-dev' 'Install dependencies and start docs at http://127.0.0.1:3000' \
-		'docs' 'Install dependencies and build the documentation site' \
+		'docs' 'Build the configured site, or preview DOCS_VERSION=vX.Y.Z or working' \
+		'docs-site' 'Validate and build all selected editions for GitHub Pages' \
+		'docs-snapshot' 'Save a selected release snapshot to OUT=/absolute/directory' \
 		'docs-serve' 'Preview built docs at http://127.0.0.1:3000 (run make docs first)' \
 		'docs-check' 'Install dependencies; test docs and Go examples; build and check links' \
 		'docs-install' 'Install pinned documentation dependencies'
@@ -38,12 +40,12 @@ help:
 		'  make test'
 
 # Documentation tooling is isolated from the Go framework and client apps.
-.PHONY: docs-install docs-dev docs docs-serve docs-check
+.PHONY: docs-install docs-dev docs docs-serve docs-check docs-site docs-snapshot
 docs-install:
 	npm --prefix docs ci --no-fund
 
 docs-dev: docs-install
-	npm --prefix docs start
+	DOCS_VERSION=working npm --prefix docs start
 
 docs: docs-install
 	npm --prefix docs run build
@@ -54,7 +56,19 @@ docs-serve:
 docs-check: docs-install
 	go test ./docs/...
 	go test ./examples/showcase/config ./examples/showcase/recipes/...
-	npm --prefix docs run check
+	DOCS_VERSION=working npm --prefix docs run check
+
+docs-site: export DOCS_TARGET = github-pages
+docs-site: docs-check
+	@if ! jq -e --slurpfile plan docs/publication.json '.version == $$plan[0].latest' docs/build/version.json >/dev/null; then \
+		DOCS_VERSION= npm --prefix docs run build && node --test docs/tests/publication.test.cjs; \
+	fi
+	npm --prefix docs audit
+
+docs-snapshot:
+	@test -n "$$OUT" || { echo "Set OUT to an existing output directory"; exit 1; }
+	python3 docs/generate.py
+	python3 docs/publication.py snapshot --out "$$OUT"
 
 # Contributor workspace checks; public modules are independently tested below.
 MODULE_PACKAGES := ./... ./admin/... ./async/... ./connectors/postgres/... ./connectors/redis/... ./async/redis/... ./examples/services/... ./tests/integration/...
