@@ -137,6 +137,7 @@ test('deployment identifies the source and keeps links inside the site base', ()
   assert.deepEqual(JSON.parse(read('build/version.json')), {version, sourceRevision});
   const install = read('build/getting-started/installation/index.html');
   assert.ok(install.includes(`content="0;url=${base}docs/installation/"`));
+  assert.ok(read('build/docs/installation/index.html').includes('gogo/cmd/gogo@' + version));
   const origin = base === '/' ? 'http://localhost:3000' : 'https://newton-school.github.io';
   const intro = read('build/docs/index/index.html');
   assert.ok(intro.includes(`href="${origin}${base}docs/index/"`));
@@ -169,7 +170,15 @@ test('website and installation commands match the Go release', () => {
 test('search indexes are generated locally and include features and symbols', () => {
   const files = fs.readdirSync(path.join(root, 'build')).filter(name => /^search-index.*\.json$/.test(name));
   assert.ok(files.length > 0, 'Production search index missing');
-  const index = files.map(name => read('build/' + name)).join('\n');
+  const indexes = files.map(name => read('build/' + name));
+  for (const file of indexes) {
+    for (const section of JSON.parse(file)) {
+      for (const {u: url} of section.documents) {
+        if (url) assert.ok(url.startsWith(base), `Search links outside ${base} to ${url}`);
+      }
+    }
+  }
+  const index = indexes.join('\n');
   assert.match(index, /ForeignKeyField/);
   assert.match(index, /[Cc]hord/);
   assert.match(index, /GOGO_DATABASE_URL/);
