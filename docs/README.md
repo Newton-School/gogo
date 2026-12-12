@@ -76,23 +76,25 @@ Package references render each type/function as a distinct section and keep meth
 
 Tutorial files under `snippets/storefront/` use `.go.txt` because their imports belong to a generated client module, not the framework workspace. They render as Go and are copied into that client by the tutorial tests. Dockerfile/YAML includes retain their language highlighting. Do not hand-copy a second implementation into prose.
 
-## Writing a usable feature guide
+## Writing a feature guide
 
-Use direct technical feature names. Put the feature's example next to its behavior and options. State prerequisites, the filename/location of each change, imports, complete code where practical, commands, expected output and failure/denial behavior. Label wiring fragments or compile-only examples explicitly. Give a small independently configurable feature its own page; keep the members of one configuration type together, with individual anchors. Put defaults, nil/empty/zero distinctions, allowed combinations, validation, provider requirements and unsupported behavior next to the option, not only in an introductory paragraph.
+Start with a task a developer can complete. Use a direct feature name, list required modules and imports, and identify the files to change. Show the smallest useful step, its expected output and a failure the reader can diagnose. Label fragments and compile-only examples explicitly. Keep complete files visible in sequential tutorials. In reference guides, put the full source in an expandable section after the excerpt.
+
+Give independently configurable features their own pages. Keep the members of a configuration type together, with individual anchors. Describe defaults, nil/empty/zero distinctions, allowed combinations, validation, provider requirements and limitations beside the relevant option.
 
 `options*.json` overrides are documentation, not runtime defaults. They must match actual constructors and validators. Source comments fill the remaining members of each reviewed type; generation fails if a member is missing or an override names a removed member. Do not invent behavioral descriptions from a name or Go zero value. Every public declaration remains available in the package references, including inputs, outputs and existing source contracts.
 
 In `fields.json`, model rows are `[kind, title, declaration, behavior, validGoValue, invalidGoValue]`; form/serializer rows are `[kindOrConstructor, declaration, behavior, validInput]`. A null input marks a declaration-only example. Form input is literal submitted text; model and serializer values are Go expressions. The tests compile every declaration and execute each supplied validation example. Backend persistence, authorization and browser behavior still need their separate integration checks.
 
-Add a link from **All features** for every package-owning guide. A working public read example must not be described as authenticated CRUD. A constructor-only field catalog must not be described as end-to-end backend support. Distinguish local-source test evidence, pinned published-module recipes, Docker configuration validation, and a real container runtime test.
+Add a link from **Find a feature** for every package-owning guide. A working public read example must not be described as authenticated CRUD. A constructor-only field catalog must not be described as end-to-end backend support. Distinguish local-source test evidence, pinned published-module recipes, Docker configuration validation, and a real container runtime test.
 
-## Writing a feature guide
-
-Start with a task a developer can complete. Name the required modules, where to put the code and which objects already exist. Show the smallest useful step, the expected output or state change, and a failure the reader can diagnose. Keep full files visible for sequential tutorials. In reference guides, use a short excerpt followed by a disclosure containing the complete source.
+### Technical articles and template examples
 
 Keep each technical recipe alongside its topic in `recipes/`. Use the same relative document IDs as the feature guides. The generator checks ownership and connects the article to the guide and Go reference. Keep existing heading IDs when revising titles so bookmarks continue to work. Package reference, environment and template lookups use the generated heading index.
 
 To add template syntax, include the expression, explanation and expected rendered source in `template-language.json` and supply any new test context in `examples/template_language_test.go`. The generator checks the engine’s inventory in both directions. The Go test checks rendered results against the guide. Time-dependent examples validate the format.
+
+### Theme assets
 
 The site serves Inter and IBM Plex Mono locally. The production build copies their licenses from the pinned Fontsource packages into `assets/fonts/`. Typography and navigation assets belong to the documentation site only.
 
