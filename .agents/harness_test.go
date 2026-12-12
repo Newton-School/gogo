@@ -86,8 +86,12 @@ func (f sourceFile) Path() string                 { return f.name }
 func (f sourceFile) Lstat() (fs.FileInfo, error)  { return os.Lstat(f.diskPath) }
 func (f sourceFile) Open() (io.ReadCloser, error) { return os.Open(f.diskPath) }
 
-func TestModuleArchives(t *testing.T) {
-	paths := repositoryFiles(t)
+func TestModuleBoundaries(t *testing.T) {
+	workspace, err := filepath.Abs("../go.work")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("GOWORK", workspace)
 	for _, dir := range modules {
 		name := strings.TrimSuffix(framework+"/"+dir, "/")
 		t.Run(name, func(t *testing.T) {
@@ -112,6 +116,23 @@ func TestModuleArchives(t *testing.T) {
 					t.Errorf("unexpected dependency on %s", dep)
 				}
 			}
+			// A workspace import can succeed even when go.mod omits the dependency.
+			const format = "{{if and .Module .Module.Main}}{{.Module.Path}}{{end}}"
+			list := command(t, filepath.Join("..", dir), "go", "list", "-deps", "-f", format, "./...")
+			for _, dep := range slices.Compact(strings.Fields(list)) {
+				if dep != name && !slices.Contains(allowed, dep) {
+					t.Errorf("unexpected import from %s", dep)
+				}
+			}
+		})
+	}
+}
+
+func TestModuleArchives(t *testing.T) {
+	paths := repositoryFiles(t)
+	for _, dir := range modules {
+		name := strings.TrimSuffix(framework+"/"+dir, "/")
+		t.Run(name, func(t *testing.T) {
 			var files []modzip.File
 			for _, path := range paths {
 				relative := path
