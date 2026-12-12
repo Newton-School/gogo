@@ -26,6 +26,8 @@ test('every source has a focused page instead of a hidden section', () => {
   for (const source of sources) {
     const html = read(`build/docs/${source.slice(0, -3)}/index.html`);
     assert.match(html, /<main/);
+    assert.match(html, /theme-code-block/, source + ' needs a code example');
+    assert.match(html, /codeBlockTitle/, source + ' needs a labeled example');
     assert.doesNotMatch(html, /\{\{(?:code|include|snippet) /);
     assert.doesNotMatch(html, /docs:(?:begin|end) /);
     assert.match(html, /theme-doc-breadcrumbs/);

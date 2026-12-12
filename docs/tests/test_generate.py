@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 import re
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -12,6 +13,18 @@ spec.loader.exec_module(docs)
 
 
 class ContentTests(unittest.TestCase):
+    def test_recipes_must_belong_to_one_existing_detail_page(self):
+        with tempfile.TemporaryDirectory() as directory:
+            source = Path(directory) / "data.md"
+            pages = {"detail-store": {"title": "Store"}}
+            source.write_text("# detail-store\n\nRead a record.\n\n## Example\n")
+            docs.attach_recipes(pages, source.parent)
+            self.assertEqual(pages["detail-store"]["description"], "Read a record.")
+            with self.assertRaisesRegex(ValueError, "duplicate"):
+                docs.attach_recipes(pages, source.parent)
+            with self.assertRaisesRegex(ValueError, "Unknown"):
+                docs.attach_recipes({}, source.parent)
+
     def test_include_cannot_escape_repository(self):
         with self.assertRaises(ValueError):
             docs.safe_file("../outside-repository.md")

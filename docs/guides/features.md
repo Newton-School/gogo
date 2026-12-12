@@ -1,8 +1,17 @@
-# Feature guide: find what you want to build
+# Find a feature
 
-Use this as the product map. Each row leads to a human guide, then to detailed contracts and exact Go signatures. **Core is required; Admin and Async are separate modules.** Installing a module does not register its routes, migrations, resources, or workers.
+Start with the [first project](quickstart.md) to build a catalog, then [connect it to a database-backed API](tutorial-api.md). For a working application with Admin and Async already configured, [run the showcase](showcase.md).
 
-Start with [installation](installation.md) → [first project](quickstart.md) → [running](running.md) → [database-backed API](tutorial-api.md) → [Docker](docker.md). Or [run the complete example](showcase.md) before reading implementation details.
+Core provides the application framework. Install Admin when you need a staff interface and Async when you need workers. Each guide covers how to register the parts you use.
+
+## Look up a method in your project
+
+Use `go doc` from your application directory to see the exact signatures in your installed version. For example, inspect the query builder and its filters before writing a [database query](queries.md).
+
+```sh
+go doc github.com/Newton-School/gogo/core/orm.Query
+go doc github.com/Newton-School/gogo/core/orm.Query.Filter
+```
 
 ## Projects and configuration
 

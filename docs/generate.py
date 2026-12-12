@@ -234,6 +234,40 @@ def compile_tree(tree, pages):
     return sidebars
 
 
+def attach_recipes(pages, directory):
+    """Add a client example before the package's detailed implementation contract."""
+    for path in sorted(directory.glob("*.md")):
+        parts = re.split(r"^# (detail-[a-z0-9-]+)\n", path.read_text(), flags=re.M)
+        if parts[0].strip() or len(parts) == 1:
+            raise ValueError(f"Expected a recipe page ID in {path.name}")
+        for identifier, body in zip(parts[1::2], parts[2::2]):
+            page = pages.get(identifier)
+            if not page or "recipe" in page or not body.strip():
+                raise ValueError("Unknown, duplicate or empty recipe: " + identifier)
+            page["recipe"] = body.strip()
+            page["description"] = " ".join(body.strip().split("\n\n")[0].split())
+
+
+def template_vocabulary(catalog):
+    vocabulary = ["# Template tags and filters", "",
+                  "Tags control rendering. Filters transform a value before it appears on the page. "
+                  "Here, the `for` tag repeats the list item and the `upper` filter capitalizes each product name.", "",
+                  "```html", "{% for product in products %}", "  <li>{{ product.name|upper }}</li>",
+                  "{% empty %}", "  <li>No products yet</li>", "{% endfor %}", "```", "",
+                  "With one product named `Notebook`, the list contains `NOTEBOOK`. With an empty list, "
+                  "it contains `No products yet`. See [Templates](templates.md) for loading and rendering.", ""]
+    examples = json.loads((DOCS / "template-language.json").read_text())
+    for family in ("Tags", "Filters"):
+        missing = set(catalog["Templates"][family]) ^ set(examples[family])
+        if missing:
+            raise ValueError(f"Template {family.lower()} examples out of sync: {sorted(missing)}")
+        vocabulary.extend(["## Built-in " + family.lower(), ""])
+        for name in catalog["Templates"][family]:
+            markup, explanation = examples[family][name]
+            vocabulary.extend(["### " + name, "", explanation, "", "```html", markup, "```", ""])
+    return "\n".join(vocabulary)
+
+
 def collect_pages(manifest, catalog, revision):
     pages, owners = {}, {}
     named_examples = json.loads((DOCS / "code-examples.json").read_text())
@@ -273,13 +307,13 @@ def collect_pages(manifest, catalog, revision):
             title = re.search(r"^# (.+)$", text, re.M)
             add({"id": "detail-" + slug(str(relative.with_suffix(""))), "title": title[1].replace("`", "") if title else relative.stem,
                  "parent": owners[str(owner)], "file": str(relative), "source": text})
-    vocabulary = ["# Template tags and filters", "", "Generated from a default `templates.Engine.Describe(4096)`. These are registered names, not a claim of complete Django parity. See [Templates](templates.md) for usage.", "", "## Built-in tags", ""]
-    vocabulary.extend("- `" + name + "`" for name in catalog["Templates"]["Tags"])
-    vocabulary += ["", "## Built-in filters", ""]
-    vocabulary.extend("- `" + name + "`" for name in catalog["Templates"]["Filters"])
-    add({"id": "template-vocabulary", "title": "Template tags and filters", "source": "\n".join(vocabulary)})
+    attach_recipes(pages, DOCS / "recipes")
+    add({"id": "template-vocabulary", "title": "Template tags and filters", "source": template_vocabulary(catalog)})
     add({"id": "settings", "title": "Environment settings", "source": settings_page(catalog["Settings"])})
-    inventory = ["# Go API reference", "", "Look up exact types, fields, interfaces, functions, and methods. References are generated from the current public Go source; the sidebar groups packages by feature. Start with the linked guide if you are learning a feature for the first time.", "", "Command usage is in [Management commands](commands.md). Environment variables have a separate [settings reference](settings.md).", ""]
+    inventory = ["# Go API reference", "", "Choose a package for its public types and methods, or follow the guide beside it to see how the pieces fit together.", "",
+                 "For example, to look up a product by its name, start with [queries](queries.md) and check the signature of [Query.Filter](api-core-orm.md#query-filter).", "",
+                 "```go", 'import "github.com/Newton-School/gogo/core/orm"', "```", "",
+                 "See [management commands](commands.md) for CLI usage and [environment variables](settings.md) for configuration.", ""]
     actual, references = set(), {}
     for package in catalog["Packages"]:
         directory = package["Directory"]
@@ -385,6 +419,12 @@ def consolidate_pages(pages, sections, revision, extra_page_ids=()):
         source_path = page.get("file", "docs/" + source + ".md")
         known_ids = set(pages) | set(extra_page_ids)
         body = rewrite_links(body, source_path, page_sources, revision, known_ids)
+        if page.get("recipe"):
+            recipe = rewrite_links(page["recipe"], "docs/recipes.md", page_sources, revision, known_ids)
+            heading_line, _, contract = body.partition("\n")
+            if not heading_line.startswith("# "):
+                raise ValueError("Missing technical article heading: " + source)
+            body = f"{heading_line}\n\n{recipe}\n\n## Behavior and limits\n\n{contract.lstrip()}"
         body = expand(body, revision, page_sources, known_ids)
         seen, mapping = {}, {}
 
@@ -509,6 +549,8 @@ def generate():
     for page in pages.values():
         body = page["source"]
         frontmatter = {"title": page["title"], "slug": "/" + page["id"], "pagination_label": page["title"]}
+        if page["id"] == "template-vocabulary":
+            frontmatter["toc_max_heading_level"] = 2
         if page.get("description"):
             frontmatter["description"] = page["description"]
         # JSON string values are valid YAML and safely quote metadata.

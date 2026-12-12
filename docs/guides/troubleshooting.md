@@ -1,6 +1,15 @@
 # Troubleshooting
 
-Start with the exact command, selected resource and safe error category. Do not paste credentials or complete task/request payloads into an issue.
+From the directory containing `manage.go`, check the installed tools, available commands and generated files. These commands leave your database unchanged.
+
+```sh
+go version
+gogo version
+go run manage.go help
+go run manage.go generate --check
+```
+
+If the last command reports stale files, run `go run manage.go generate` and review the changes. When reporting a problem, include the failing command, the selected resource and a redacted error. Leave out credentials, task arguments and request bodies.
 
 ## Common problems
 
