@@ -16,6 +16,7 @@ help:
 		'audit-dependencies' 'Scan Go dependencies for vulnerabilities (requires network)'
 	@printf '\n%s\n' 'Tests:'
 	@printf '  %-22s %s\n' \
+		'check-compatibility' 'Compare public APIs and run the previous release application (optional BASELINE_TAG)' \
 		'test' 'Run Admin JavaScript tests and Go tests with the race detector' \
 		'test-js' 'Run Admin JavaScript tests only' \
 		'test-modules' 'Check isolated module packaging and generated-client compatibility' \
@@ -73,6 +74,11 @@ build:
 # Isolated module packaging and generated-client compatibility.
 test-modules:
 	go run ./scripts/test-modules
+
+# Keep contributor dependencies outside the framework workspace.
+.PHONY: check-compatibility
+check-compatibility:
+	GOWORK=off go -C .agents test -count=1 -run '^TestCompatibility$$' -v .
 
 # Explicit network-backed security audit; pin the scanner, not its live database.
 # The scanner remains a contributor tool, outside all public module requirements.
