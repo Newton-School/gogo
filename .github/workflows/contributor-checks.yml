@@ -1,0 +1,44 @@
+name: Contributor checks
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6
+        with:
+          go-version-file: go.mod
+          cache-dependency-path: |
+            go.sum
+            **/go.sum
+            .agents/go.sum
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check formatting, contributor guidance and packaging
+        run: make check-harness
+      - name: Check public APIs and the released example application
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          baseline=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$BASE_SHA")
+          make check-compatibility BASELINE_TAG="$baseline"
+      - name: Check and build the workspace
+        run: make vet build
+      - name: Run race and JavaScript tests
+        run: GOFLAGS=-count=1 make test
+      - name: Test individual modules and a fresh application
+        run: make test-modules
+      - name: Build and test documentation
+        run: make docs-check
