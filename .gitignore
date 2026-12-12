@@ -19,6 +19,9 @@ coverage.out
 /docs/.generated/
 /docs/.docusaurus/
 /docs/build/
+/docs/versions.json
+/docs/versioned_docs/
+/docs/versioned_sidebars/
 
 # Documentation dependencies
 /docs/node_modules/
