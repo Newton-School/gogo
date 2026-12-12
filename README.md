@@ -37,8 +37,9 @@ version control and use `.env.example` to document the required settings.
 
 ## Documentation
 
-Read the [Gogo documentation](https://newton-school.github.io/gogo/) for the
-guides, searchable package reference and tested examples. To preview the
+Explore [Gogo](https://newton-school.github.io/gogo/) or open the
+[documentation](https://newton-school.github.io/gogo/docs/index/) for guides,
+searchable package references and tested examples. To preview the
 documentation for your checkout, run these commands from the repository root.
 
 ```sh

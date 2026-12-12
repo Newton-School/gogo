@@ -1,6 +1,8 @@
 # Gogo documentation
 
-The public documentation uses [Docusaurus](https://docusaurus.io/) with exactly three top-level tabs: **Docs**, **Admin**, and **Async**. Focused guides, feature contracts and Go references have separate sidebar entries under their feature. The home URL opens the documentation directly, without a marketing landing page.
+The [Gogo homepage](https://newton-school.github.io/gogo/) introduces the framework, shows the install command for the selected version and walks through the storefront example. The logo returns to the homepage. **Get started** opens the quickstart. **Docs**, **Admin** and **Async** open their respective guides with a sidebar, search and version selection.
+
+Bookmark the [documentation introduction](https://newton-school.github.io/gogo/docs/index/) to open the reader directly. Versioned guide URLs remain independent of the homepage.
 
 ## Open the docs locally
 
@@ -55,7 +57,8 @@ Sidebar categories only expand or collapse: they never open a document or genera
 | `tools/catalog/` | Go parser/doc extractor for public APIs, settings, and template vocabulary |
 | `reference.py` | API reference presentation: symbol indexes, type/method sections, member descriptions, parameter/return tables and expandable declarations |
 | `generate.py` | Content adapter, ownership checks, and sidebar generation; not an HTML renderer |
-| `docusaurus.config.js`, `src/`, `static/` | Framework configuration, landing page, and light/dark styling |
+| `src/pages/index.js`, `src/home/` | Product homepage, theme artwork and navigation into the guides |
+| `docusaurus.config.js`, `src/theme/`, `src/css/`, `static/` | Docusaurus configuration, shared components and documentation styling |
 | `.generated/`, `.docusaurus/`, `build/` | Ignored generated content, framework cache, and deployable static output |
 
 Add a source guide to `navigation.json` with `"new": true` if it did not exist in the historical compact layout, give it a direct name in `labels.json`, and place it in `tree.json`. Map every public package to exactly one source guide. Technical notes and Go references are automatically nested under that feature; explicitly list a note in the tree to move it elsewhere. Preserve `sections.json` as a compatibility map, not a page-count constraint. The build rejects orphaned sources, duplicate placement, missing packages, broken routes and broken anchors. Do not reduce page count by dropping contracts, examples or declarations.
@@ -97,6 +100,8 @@ To add template syntax, include the expression, explanation and expected rendere
 ### Theme assets
 
 The site serves Inter and IBM Plex Mono locally. The production build copies their licenses from the pinned Fontsource packages into `assets/fonts/`. Typography and navigation assets belong to the documentation site only.
+
+The homepage uses local day and night illustrations in `src/home/`. Its install command and release link follow the main edition selected by `publication.json`. The three code examples come from the same files as the storefront guides in `snippets/catalog/` and `snippets/storefront/`. Edit those sources and regenerate the site to update both views.
 
 ## Verify before committing
 
