@@ -40,5 +40,5 @@ jobs:
         run: GOFLAGS=-count=1 make test
       - name: Test individual modules and a fresh application
         run: make test-modules
-      - name: Build and test documentation
-        run: make docs-check
+      - name: Build and test documentation for GitHub Pages
+        run: DOCS_TARGET=github-pages make docs-check
