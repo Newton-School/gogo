@@ -76,4 +76,4 @@ Scale consumers only when task handlers and shared coordination tolerate repeate
 
 ## What is not certified
 
-This alpha does not include a universal Kubernetes deployment, production restore drill, complete failover proof or full load/accessibility audit. Use [health and telemetry](observability.md), the connector contracts and your own operational tests before deciding it is suitable for a production workload.
+This release does not include a universal Kubernetes deployment, production restore drill, complete failover proof or full load/accessibility audit. Use [health and telemetry](observability.md), the connector contracts and your own operational tests before deciding it is suitable for a production workload.

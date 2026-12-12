@@ -68,6 +68,6 @@ Do not change the password while reusing an initialized PostgreSQL volume and ex
 
 ## Adding Redis and workers
 
-Do not simply add a Redis hostname and assume Async is wired. Install the connector and Async modules, register task/worker factories, and choose roles. This alpha's development Redis contract requires loopback; the [showcase Compose file](../../examples/showcase/compose.yaml) deliberately shares a network namespace to satisfy it. Use that verified local profile for the full stack, or configure authenticated TLS for production. The PostgreSQL-only file above does not add Redis or workers.
+Do not simply add a Redis hostname and assume Async is wired. Install the connector and Async modules, register task/worker factories, and choose roles. This release's development Redis contract requires loopback; the [showcase Compose file](../../examples/showcase/compose.yaml) deliberately shares a network namespace to satisfy it. Use that verified local profile for the full stack, or configure authenticated TLS for production. The PostgreSQL-only file above does not add Redis or workers.
 
 Next: [deployment and process roles](deployment.md), [health checks](observability.md), and [troubleshooting](troubleshooting.md).

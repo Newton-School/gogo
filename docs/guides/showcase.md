@@ -4,7 +4,7 @@ Explore a working application with PostgreSQL, a product API, staff accounts, fo
 
 ## Start locally
 
-Use the `v1.0.0-alpha.4` checkout to match these examples. In workspace mode the application builds against the framework in that checkout. Its `go.mod` pins the same release for all six modules.
+Use the `v1.0.0` checkout to match these examples. In workspace mode the application builds against the framework in that checkout. Its `go.mod` pins the same release for all six modules.
 
 From the repository root, run the following commands.
 
@@ -50,7 +50,7 @@ The independently running worker consumes these tasks. A submission timeout is n
 
 If these volumes were created by the prefixed-key alpha, read [the Redis cutover notes](connectors.md#upgrade-from-prefixed-keys) first. The update does not migrate or delete their existing Redis keys.
 
-> This is a local development profile, not a production scaling template. The alpha's development Redis checks require loopback, so the services share a container network namespace. Only the local HTTP port is published.
+> This is a local development profile, not a production scaling template. The framework's development Redis checks require loopback, so the services share a container network namespace. Only the local HTTP port is published.
 
 ## Coverage {#find-the-implementation}
 

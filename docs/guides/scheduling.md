@@ -44,7 +44,7 @@ This is a deterministic simulator example. For deployment you must provide a dur
 
 Custom calendars must return a strictly later instant, remain side-effect-free and return promptly. The callback has no context argument, so a noncooperative calculation cannot be forcibly stopped by cancellation.
 
-> Redis fences individual schedules. Database-wide scheduler leadership is not implemented in this alpha. Do not document Beat as a complete leader-election subsystem.
+> Redis fences individual schedules. Database-wide scheduler leadership is not implemented in this release. Do not document Beat as a complete leader-election subsystem.
 
 ## Database outbox
 

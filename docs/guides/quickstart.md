@@ -11,7 +11,7 @@ Start in your own projects directory outside the Gogo repository. This keeps you
 ## 1. Install and create
 
 ```sh
-go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
+go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0
 gogo startproject storefront --module example.com/storefront
 cd storefront
 go mod tidy
@@ -120,4 +120,4 @@ go test ./...
 - [Expose a scoped API](api.md).
 - [Register Product in Admin](admin.md).
 - [Run a background task](async.md).
-- [Understand alpha limitations](compatibility.md).
+- [Understand known limitations](compatibility.md).

@@ -9,7 +9,7 @@ Use the complete [ModelAdmin options](options-admin-modeladmin.md) and [site con
 Follow [Set up a working Admin](admin-wiring.md) for the full schema/account/session/router integration. This page is the option reference; it is not a replacement for that setup. Then use [Customize your Admin](admin-customization.md) to change one working model at a time.
 
 ```sh
-go get github.com/Newton-School/gogo/admin@v1.0.0-alpha.4
+go get github.com/Newton-School/gogo/admin@v1.0.0
 ```
 
 Create `admin.NewSite` with a store, global permission policy, purpose-bound signer and CSRF configuration. Wire account/session authentication and the desired login/logout/password routes separately. Register models before constructing/freezing the site's handler and mount it at its configured prefix.
@@ -79,7 +79,7 @@ The site's global policy is authoritative. Model authorization may narrow it, ne
 
 Readonly UI, hidden buttons and an autocomplete allowlist are not substitutes for write-side authorization. Account editing goes through account services so password/grant changes update the appropriate security state.
 
-## Alpha boundaries
+## Supported combinations
 
 Editable changelists support stored scalar fields, not relation/file/image cells or account-domain forms. Unsupported combinations fail registration rather than degrading into unsafe generic fields. Complete Django Admin customization parity and all browser/accessibility combinations are not claimed.
 

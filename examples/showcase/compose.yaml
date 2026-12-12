@@ -37,7 +37,7 @@ services:
       - credentials:/run/showcase
     restart: "no"
 
-  # All runtime roles share this local namespace, preserving the alpha's
+  # All runtime roles share this local namespace, preserving the framework's
   # loopback-only development Redis contract. Only HTTP reaches the host.
   postgres:
     image: postgres:18-alpine@sha256:d3e1620b530c944afa6e887d22eb899824da68e19c52024bf98f5220c88a65b2

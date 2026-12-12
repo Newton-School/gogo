@@ -42,4 +42,4 @@ Storage publication and database metadata are not one atomic transaction. Preser
 
 ## Limits
 
-Direct cloud uploads, a full set of cloud providers and complete file/image Admin editing are not supplied by this alpha. A field specimen containing an example file key does not prove an object exists. See the local storage, service and download technical guides for exact supported operations and recovery semantics.
+Direct cloud uploads, a full set of cloud providers and complete file/image Admin editing are not supplied by this release. A field specimen containing an example file key does not prove an object exists. See the local storage, service and download technical guides for exact supported operations and recovery semantics.

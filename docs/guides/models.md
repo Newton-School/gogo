@@ -78,4 +78,4 @@ All exported metadata fields are listed in [models.Schema](api-core-models.md#sc
 
 ## Learn the field vocabulary
 
-Use [Model field reference](model-fields.md) for every declared kind, common options and alpha boundaries. Use [Relationships](relations.md) for target schemas, reverse names, intermediary tables and delete policies. Read [Migrations](migrations.md) whenever a schema changes.
+Use [Model field reference](model-fields.md) for every declared kind, common options and support limits. Use [Relationships](relations.md) for target schemas, reverse names, intermediary tables and delete policies. Read [Migrations](migrations.md) whenever a schema changes.

@@ -69,7 +69,7 @@
     "title": "Run the showcase",
     "section": "Start here",
     "file": "docs/guides/showcase.md",
-    "description": "Run the complete alpha demonstration locally with Docker, PostgreSQL, and Redis."
+    "description": "Run the demonstration locally with Docker, PostgreSQL, and Redis."
   },
   {
     "id": "structure",
@@ -428,10 +428,10 @@
   },
   {
     "id": "compatibility",
-    "title": "Alpha limits and upgrading",
+    "title": "Compatibility and upgrades",
     "section": "Reference",
     "file": "docs/guides/compatibility.md",
-    "description": "Check alpha limitations, unsupported combinations, and upgrade boundaries."
+    "description": "Check known limitations, unsupported combinations, and upgrade boundaries."
   },
   {
     "id": "troubleshooting",

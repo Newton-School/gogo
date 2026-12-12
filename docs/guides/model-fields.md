@@ -90,7 +90,7 @@ Supply a `models.Relation` with a registered `Target`, delete policy and optiona
 
 Use `models.NewField(name, models.Kind, options...)` for these kinds:
 
-| Kind constant | Intended metadata | Alpha boundary |
+| Kind constant | Intended metadata | Support limits |
 | --- | --- | --- |
 | `Generated` | Generated expression, noneditable field | Expression/type support must be checked for the backend and operation |
 | `Array` | Element field in `Field.Element` | Not proof of complete array codecs or form/Admin editing |

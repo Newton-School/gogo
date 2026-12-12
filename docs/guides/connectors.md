@@ -9,8 +9,8 @@ The [PostgreSQL configuration](options-connectors-postgres-config.md) and [Redis
 In your client project:
 
 ```sh
-go get github.com/Newton-School/gogo/connectors/postgres@v1.0.0-alpha.4
-go get github.com/Newton-School/gogo/connectors/redis@v1.0.0-alpha.4
+go get github.com/Newton-School/gogo/connectors/postgres@v1.0.0
+go get github.com/Newton-School/gogo/connectors/redis@v1.0.0
 ```
 
 `startproject` already includes PostgreSQL. Install Redis only if a selected service needs it. Use `async/redis` from the optional Async module for durable task infrastructure, not the Core Redis connector alone.
@@ -83,4 +83,4 @@ Implement the public contract for the feature you need: `db.Backend`/schema and 
 
 Advertise only capabilities you implement. Preserve context cancellation, authorization boundaries at the owning service, stable safe errors, ownership, idempotency and unknown-outcome semantics. Run conformance and real-backend tests for supported features; a compile-time interface match alone is insufficient.
 
-There are no bundled MySQL/SQLite/cloud-storage connectors or Redis substitutes promised by this alpha. Connector-neutral interfaces make future implementations possible without making them already available.
+There are no bundled MySQL/SQLite/cloud-storage connectors or Redis substitutes promised by this release. Connector-neutral interfaces make future implementations possible without making them already available.

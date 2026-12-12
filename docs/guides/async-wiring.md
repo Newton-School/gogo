@@ -7,9 +7,9 @@ Send a number to a worker, double it and read the result. A producer submits the
 ## Install the three optional modules
 
 ```sh
-go get github.com/Newton-School/gogo/async@v1.0.0-alpha.4
-go get github.com/Newton-School/gogo/connectors/redis@v1.0.0-alpha.4
-go get github.com/Newton-School/gogo/async/redis@v1.0.0-alpha.4
+go get github.com/Newton-School/gogo/async@v1.0.0
+go get github.com/Newton-School/gogo/connectors/redis@v1.0.0
+go get github.com/Newton-School/gogo/async/redis@v1.0.0
 ```
 
 Set `GOGO_REDIS_URL` in the client, including a dedicated database such as `/1`. Select the `redis` resource for the commands that use it. Read [the Redis upgrade notes](connectors.md#redis-databases) before updating an alpha.1 client. Development Redis must be loopback; use [the showcase's Docker topology](showcase.md) or run Redis locally. Production roles require authenticated TLS and the documented persistence policy.

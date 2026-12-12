@@ -15,14 +15,14 @@ go version
 Run the following commands in a terminal with access to your Go module proxy.
 
 ```sh
-go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
+go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0
 gogo version
 gogo help
 ```
 
-`gogo version` should print `1.0.0-alpha.4`. The help screen lists commands such as `startproject` and `startapp`. The generator runs on your development machine. A compiled application can run without it.
+`gogo version` should print `1.0.0`. The help screen lists commands such as `startproject` and `startapp`. The generator runs on your development machine. A compiled application can run without it.
 
-> **Choosing a version**  Pin the version shown here. The `@latest` selector can resolve to an older, incompatible release. See [compatibility](compatibility.md) before upgrading an existing project.
+> **Choosing a version**  Pin the version shown here. Using `@latest` can select a newer release with different examples. See [compatibility](compatibility.md) before upgrading an existing project.
 
 <details>
 <summary>My shell cannot find the gogo command</summary>

@@ -1,12 +1,12 @@
 # Gogo showcase
 
-A sample application using public Gogo imports, pinned to **v1.0.0-alpha.4**. Keep the full matching release checkout and leave workspace mode enabled for the default native/Docker workflows. The repository's `go.work` selects checked-out framework sources. To verify the published modules independently, use `GOWORK=off go mod tidy` followed by `GOWORK=off go test ./...` and run management commands with `GOWORK=off` too. This release includes URL-only Redis configuration, integer account IDs, Go scripts and the Async dashboard.
+A sample application using public Gogo imports, pinned to **v1.0.0**. Keep the full matching release checkout and leave workspace mode enabled for the default native/Docker workflows. The repository's `go.work` selects checked-out framework sources. To verify the published modules independently, use `GOWORK=off go mod tidy` followed by `GOWORK=off go test ./...` and run management commands with `GOWORK=off` too. This release includes URL-only Redis configuration, integer account IDs, Go scripts and the Async dashboard.
 
 Upgrading an existing sample does not migrate or delete old prefixed Redis data. Read the [Redis cutover notes](../../docs/guides/connectors.md#upgrade-from-prefixed-keys) before changing versions. Expect fresh sessions and cold caches, and drain or explicitly migrate durable work first.
 
 Compose builds from the repository root using `Dockerfile.dockerignore` beside the sample Dockerfile. Its allowlist includes only framework/sample source; private `.env` files and credentials are excluded. For a manual image build, run `docker build -f examples/showcase/Dockerfile .` from the repository root.
 
-This is an alpha showcase, not a statement of Django/Celery feature parity. The field laboratory explicitly distinguishes validation, persistence, presentation and descriptor-only support. Unsupported features remain visible in its inventory.
+The showcase covers selected Gogo features. The field laboratory explicitly distinguishes validation, persistence, presentation and descriptor-only support. Unsupported features remain visible in its inventory.
 
 Use the [coverage map](COVERAGE.md) to navigate features and their evidence levels.
 
@@ -154,7 +154,7 @@ Neither command removes the named data volumes. Inspect runtime usage with
 
 ### Local-only container boundary
 
-The alpha's development Redis connector requires a loopback host. PostgreSQL,
+The framework's development Redis connector requires a loopback host. PostgreSQL,
 Redis, initialization, web and worker therefore share PostgreSQL's container
 network namespace: both backend URLs use `127.0.0.1`, while the web process
 listens on `0.0.0.0:8000` inside that namespace. Only HTTP is published, on host
@@ -290,4 +290,4 @@ GOGO_TEST_REQUIRE_SERVICES=1 go test -race ./config -run TestNativeShowcaseJourn
 
 The native test creates and removes only its own random PostgreSQL schema, starts its own Redis process, and verifies repeated migrations, non-overwriting seed, persisted model values, public visibility, wrong-password denial without gaining Admin access, successful login, forbidden Specimen creation, actual configured query cancellation and real task/canvas processing. It never uses the application `.env` database implicitly. Missing services skip the native test unless strict mode is enabled.
 
-The framework's planned scope is broader than this alpha release. Recipes marked compile-only are wiring examples, not exercised deployment proof. Full GIS, every Admin combination, every API/account workflow, every distributed failover scenario and complete Django/Celery parity are not certified by this sample.
+The framework's planned scope is broader than this release. Recipes marked compile-only are wiring examples, not exercised deployment proof. Full GIS, every Admin combination, every API/account workflow, every distributed failover scenario and complete Django/Celery parity are not certified by this sample.

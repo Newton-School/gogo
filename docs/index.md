@@ -14,7 +14,7 @@ Build a Go backend with typed models, database migrations and HTTP handlers. Add
 With [Go 1.26.12 or later](installation.md), run these commands in a directory outside the framework checkout. You can explore the generated project before connecting a database.
 
 ```sh title="Terminal"
-go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
+go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0
 gogo startproject storefront --module example.com/storefront
 cd storefront
 go mod tidy
@@ -60,11 +60,11 @@ New projects include Core and the PostgreSQL connector. Keep the other modules o
 Use the same version for every Gogo module in a project. To add Admin to an existing client, run this from the directory containing its `go.mod`.
 
 ```sh
-go get github.com/Newton-School/gogo/admin@v1.0.0-alpha.4
+go get github.com/Newton-School/gogo/admin@v1.0.0
 ```
 
 ## Examples
 
 The [storefront tutorial](quickstart.md) follows one application from an empty directory to a [database-backed API](tutorial-api.md) and a [Docker image](docker.md). The [showcase](showcase.md) is a complete application with accounts, Admin, Redis and background workers. Use its `example.com/gogo-showcase` imports when running it unchanged. Replace them with your own module path when adapting an example.
 
-> **Version scope.** This guide covers `v1.0.0-alpha.4`. It is a preview, not a stable 1.0 release. Review [compatibility and upgrades](compatibility.md) before changing a working installation, particularly if you use older Redis keys or UUID account IDs.
+> **Version scope.** This guide covers `v1.0.0`. This is the first stable release of the current framework. Review [compatibility and upgrades](compatibility.md) before changing a working installation, particularly if you use older Redis keys or UUID account IDs.

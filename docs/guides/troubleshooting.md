@@ -16,7 +16,7 @@ If the last command reports stale files, run `go run manage.go generate` and rev
 | Symptom | Check |
 | --- | --- |
 | `gogo` is not found | Ensure the directory used by `go install` is on PATH |
-| Wrong API after installation | Pin `v1.0.0-alpha.4`; the older stable line can be selected by `@latest` |
+| Wrong API after installation | Pin `v1.0.0`; keep the CLI and module versions aligned |
 | Missing required setting | Set it in your client project's environment; confirm which resource the command selects |
 | Unknown `GOGO_*` key | Fix the spelling or explicitly declare the custom setting in the project schema |
 | Unexpected config under standalone `gogo` | Run `go run manage.go ...` inside the configured application |

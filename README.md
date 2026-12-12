@@ -4,18 +4,17 @@ Gogo is a Go framework for building web applications and services. Define models
 generate migrations, query PostgreSQL and serve HTTP APIs in one project.
 Install **Admin** for staff interfaces or **Async** for background jobs and scheduled work.
 
-**Current preview** · [v1.0.0-alpha.4](https://github.com/Newton-School/gogo/releases/tag/v1.0.0-alpha.4)
-· [Release notes](releases/v1.0.0-alpha.4.md)
+**Stable release** · [v1.0.0](https://github.com/Newton-School/gogo/releases/tag/v1.0.0)
+· [Release notes](releases/v1.0.0.md)
 · [Compatibility and upgrades](docs/guides/compatibility.md)
 
 ## Create a project
 
 Use Go 1.26.12 or later. Run these commands outside the framework checkout.
-Pin the preview explicitly because `@latest` can resolve to the older, incompatible
-release line.
+Use the same version for the CLI and all Gogo modules in your project.
 
 ```sh
-go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
+go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0
 gogo startproject storefront --module example.com/storefront
 cd storefront
 go mod tidy
