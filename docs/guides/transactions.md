@@ -13,7 +13,7 @@ err := db.Atomic(ctx, backend, db.AtomicOptions{}, func(txctx context.Context) e
 })
 ```
 
-This is a wiring fragment: `backend`, `store`, `product` and `note` must already be configured by your application. Return failures from the callback; swallowing an error can allow later code to continue toward commit.
+Use the same backend for the store and the transaction. If saving the note fails, returning its error also rolls back the product write. Returning `nil` after a failed operation can allow the transaction to proceed toward commit.
 
 Nested operations on the same alias use savepoints. `AtomicOptions.Durable` requires the outermost transaction. `MarkRollback` marks an ambient transaction rollback-only. `ExecutorFor` returns the correct executor for the current context and routing boundary.
 
@@ -21,9 +21,13 @@ Nested operations on the same alias use savepoints. `AtomicOptions.Durable` requ
 
 ## After-commit work
 
-`db.OnCommit` runs a callback after the applicable transaction succeeds. With no transaction, it runs immediately. An ordinary callback is not durable job delivery: the process can fail between commit and execution.
+Refresh a cached catalog only after a product becomes visible. Use [Publish](queries.md#publish-one-product) from the previous guide, import `github.com/Newton-School/gogo/core/db` and pass the same backend as the store.
 
-For durable database-to-queue coupling, use Async's explicit transactional outbox and register its migration. The outbox records intent inside the transaction; a relay publishes committed rows later. See [Scheduling and recovery](scheduling.md).
+{{snippet docs/snippets/catalog/queries.go after-commit}}
+
+On rollback, Gogo discards the callback. After a successful commit, it calls `refresh`. A `*db.CommittedCallbackError` means the write committed and a callback failed. Retry the failed refresh independently to avoid repeating the write. Outside a transaction for that alias, `OnCommit` runs the callback immediately.
+
+A process can stop between committing the change and running the callback. For durable database-to-queue coupling, use Async's explicit transactional outbox and register its migration. The outbox records intent inside the transaction; a relay publishes committed rows later. See [Scheduling and recovery](scheduling.md).
 
 ## Multiple databases
 

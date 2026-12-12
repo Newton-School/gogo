@@ -49,4 +49,10 @@ Schema checks and backend constraints decide whether a particular combination is
 
 `DeleteCollector.Collect` is a preview. `Execute` recollects and locks the current scoped graph inside a transaction, authorizes it, runs read-only delete callbacks and applies its effects. Objects may have changed since preview.
 
+Use a collector configured for the caller and a product loaded through an authorized query. Import `context`, `core/orm` and `core/models`.
+
+{{snippet docs/examples/operations_test.go deletion}}
+
+Show the preview before asking the user to confirm. On confirmation, reload the product and let the collector evaluate the current graph. See [deletion policies](detail-core-orm-delete.md) for the effects on related rows.
+
 Denied authorization, mutated callback views, failed SQL or failed commit cannot be reported as success. Hooks that add trusted database audit/business effects should use the same transaction executor. Do not keep record views and mutate them later from another goroutine.

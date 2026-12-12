@@ -1,24 +1,26 @@
 # Querying and saving
 
-Create an `orm.Store` from your selected `db.Backend` and registered model schemas. Use `orm.For` with a typed model factory. Pass the request or task context into every operation that does I/O.
+Build a public catalog that hides drafts, publishes one product and withdraws a selection of products. The examples use the [Product model](quickstart.md#3-declare-a-model) and the [store from the API tutorial](tutorial-api.md#4-connect-registered-models-to-the-database-and-router).
+
+Place these functions in `apps/catalog/queries.go`. Pass in the store your application creates at startup and the current request or task context.
+
+```go
+package catalog
+
+import (
+    "context"
+
+    "github.com/Newton-School/gogo/core/orm"
+)
+```
 
 ## Read records
 
-Inside a function with `store *orm.Store` and `ctx context.Context`:
+Construct a query once with `orm.For`. The factory creates a fresh model for each result. Filtering before `Count` and `All` keeps unpublished products out of both the total and the page.
 
-```go
-products, err := orm.For(store, func() *Product { return &Product{} }).
-    Filter(orm.Q("published", true)).
-    OrderBy("name", "id").
-    Limit(25).
-    All(ctx)
-if err != nil {
-    return err
-}
-// products is []*Product; use only fields the caller may see.
-```
+{{snippet docs/snippets/catalog/queries.go read-page}}
 
-This fragment belongs in your app package, where `Product` is declared. Build the store once in project-owned connection setup, not per request.
+With 30 published products and 2 drafts, this returns 25 items and a total of 30. The primary key breaks ties between products with the same name. `Count` and `All` issue separate queries, so concurrent writes can change the data between them.
 
 ## Query operations
 
@@ -35,24 +37,40 @@ This fragment belongs in your app package, where `Product` is declared. Build th
 | Concurrency | Row-lock options such as `SelectForUpdate`, `SelectForUpdateOf`, `SelectForNoKeyUpdate` |
 | Diagnostics | `SQL`, `SQLContext` return compiled SQL and separate bound parameters |
 
-The API reference lists exact method signatures. Advanced queries are subject to backend capability and compiler validation; Python QuerySet syntax is not accepted as Go code.
-
-Queries are composed before evaluation. Use bounded pages or an iterator for large results. Always close an iterator and check `Err()` after iteration. Do not log bound parameters indiscriminately; they can contain private data.
+Use the [ORM package reference](api-core-orm.md) for exact method signatures. For large collections, read bounded pages or close the iterator after use and check its `Err()`. Keep bound SQL parameters out of application logs.
 
 ## Save records
 
-`store.Save(ctx, product, orm.SaveOptions{})` persists a model. Use `ForceInsert`, `ForceUpdate` or `UpdateFields` only when the desired write semantics are explicit. A failed or uncertain database operation must not be presented as a confirmed save.
+### Insert a draft
 
-`SaveOptions.Prepare` is the mutable normalization/validation hook immediately before encoding. `Guard` is a separate final read-only policy check. They may run more than once for fallback or inheritance writes, so callbacks must be safe to repeat.
+Start with trusted sample values. `ForceInsert` requests a new row. Check the returned error before using the assigned ID.
 
-> Direct saves do not automatically call `FullClean`. Bulk methods bypass ordinary save callbacks; choose them only when you have separately enforced the relevant validation and policy.
+{{snippet docs/snippets/catalog/queries.go create-draft}}
+
+The new sketchbook has an ID, but `FirstPage` still excludes it. When accepting form or API input, [validate the record](tutorial-api.md#3-write-a-transactional-application-service) before saving. A direct save skips `FullClean`.
+
+### Publish one product
+
+Pass an existing product after verifying that the caller may publish it. Restrict the update to the schema field `published` so you preserve price and name edits made by another process.
+
+{{snippet docs/snippets/catalog/queries.go publish-product}}
+
+`ForceUpdate` prevents a missing row from becoming a new insert. An empty, non-nil `UpdateFields` slice skips the write. On failure, reload the object before relying on its in-memory state.
+
+Use `SaveOptions.Prepare` to normalize or validate values before encoding. Use `Guard` for the final read-only policy check. Both callbacks can run multiple times during a save, so keep them safe to repeat.
 
 ## Bulk writes and upserts
 
-The package includes bulk create/update, query update, get-or-create/update-or-create operations and conflict-aware insertion support. Read the exact options and outcome contract before using one: batching, returning fields, uniqueness races and model-state refresh are distinct concerns. Use database constraints to enforce invariants under concurrency; an earlier existence check is not enough.
+Use `Update` for one change across multiple rows. Here `allowedIDs` comes from a server-side authorization check. Intersect the requested IDs with the caller's permissions before calling `Withdraw`.
+
+{{snippet docs/snippets/catalog/queries.go withdraw-products}}
+
+A published sketchbook becomes a draft. Withdrawing the same ID again matches zero rows because the query requires `published = true`. Check the error before using the count. A bulk update bypasses per-record save callbacks and leaves previously loaded Go values unchanged.
+
+For concurrent create-or-update flows, use a database uniqueness constraint and the [bulk write options](api-core-orm.md#bulkoptions). An earlier existence check alone leaves a race between readers.
 
 ## Visibility belongs in the query
 
-Include tenant, publication and ownership predicates before counting or paginating. Checking objects after the query is not sufficient: counts, ordering and page boundaries may already reveal hidden data. The [API resource](api.md) requires an explicit `Scope` for this reason.
+Include tenant, publication and ownership predicates before counting or paginating. Filtering after the query can leak hidden records through the total or the page boundaries. The [API resource](api.md) requires an explicit `Scope` for this reason.
 
 Use [transactions](transactions.md) when multiple writes must succeed together and [transactional deletion](relations.md) for related-object effects.

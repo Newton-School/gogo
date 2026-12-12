@@ -14,6 +14,9 @@ import (
 
 	"example.com/gogo-integration/internal/testservice"
 	"github.com/Newton-School/gogo/core/db"
+	"github.com/Newton-School/gogo/core/models"
+	"github.com/Newton-School/gogo/core/orm"
+	"github.com/Newton-School/gogo/docs/snippets/catalog"
 )
 
 // Exercise the exact documented client files against a marked disposable
@@ -108,4 +111,39 @@ func TestDocumentationStorefrontPostgres(t *testing.T) {
 	} {
 		run(client, args...)
 	}
+
+	t.Run("query and save examples", func(t *testing.T) {
+		registry := &models.Registry{}
+		if err := registry.Register((&catalog.Product{}).Schema()); err != nil {
+			t.Fatal(err)
+		}
+		if err := registry.Freeze(); err != nil {
+			t.Fatal(err)
+		}
+		store := orm.New(backend, registry)
+		checkPage := func(want int64) {
+			t.Helper()
+			products, total, err := catalog.FirstPage(ctx, store)
+			if err != nil || total != want || int64(len(products)) != want {
+				t.Fatalf("expected %d visible products, got %d rows and count %d, error %v", want, len(products), total, err)
+			}
+		}
+		draft, err := catalog.CreateDraft(ctx, store)
+		if err != nil {
+			t.Fatal(err)
+		}
+		checkPage(1)
+		refreshed := false
+		if err := catalog.PublishAndRefresh(ctx, backend, store, draft, func(context.Context) error {
+			refreshed = true
+			return nil
+		}); err != nil || !refreshed {
+			t.Fatalf("publication refresh ran = %v, error %v", refreshed, err)
+		}
+		checkPage(2)
+		if count, err := catalog.Withdraw(ctx, store, []int64{draft.ID}); err != nil || count != 1 {
+			t.Fatalf("withdraw matched %d, error %v", count, err)
+		}
+		checkPage(1)
+	})
 }
