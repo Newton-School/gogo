@@ -15,13 +15,26 @@ Read the root rules, especially 06, 07 and 15–19. Run from the repository root
 - Record the previous root tag as `BASELINE_TAG`. Review its release notes, assets and full diff through the candidate, especially client defaults, exported symbols, generated projects, persisted data and upgrade order. Check each intended tag and the GitHub release for collisions before editing. Follow the recovery rules below for an existing publication.
 - When no version is specified, use the highest impact since that baseline. On a stable line, increment patch for compatible fixes, minor for compatible additions and major for a breaking contract. A v2+ major also needs a Go module path migration and a client upgrade plan before publication. On a prerelease line, advance the existing prerelease counter unless a channel change is requested. Explain the choice with evidence from the diff. Never silently skip a failing compatibility check.
 
+### Ask how to publish the documentation
+
+For every new release, including patches and prereleases, read [publication.json](../../../docs/publication.json) and the [publishing guide](../../../docs/README.md#publish-on-github-pages) before editing files. Show the current main version and the proposed tag. Unless the owner already chose for this specific release, ask and **wait for an answer before starting step 2**.
+
+> For `$TAG`, should I replace the main documentation only, or also save a separate version with its own permanent URL?
+
+- **Replace only** updates `latest` to the new tag. It adds no snapshot or version menu entry for this release.
+- **Keep a separate version** updates `latest` and adds the new tag to both `published` and `store`. It gets a permanent URL and a release archive.
+
+Both choices preserve existing tagged editions. If the outgoing main version has no snapshot, mention in the same question that it will no longer be available on the site. Honor explicit alternatives such as storing an archive only or skipping documentation publication.
+
+Never infer a choice from the version number, a previous release or silence. Skip this question for read-only reviews, docs-only updates and retries of an already decided release.
+
 ## 2. Prepare one version
 
 Use `VERSION` without the leading v and `TAG=v$VERSION`. All six modules share that version. Never include a subdirectory prefix in a Go requirement.
 
 1. Set `internal/version/version.go`. Align public, example and integration module requirements and `go.work` versioned replacements. Keep local replacements out of published manifests. Check CLI output and generated project pins.
 2. Search for the previous version with `git grep -F`. Update current README files, guides, installation commands for each module, examples and third-party notices. Review the introduction, troubleshooting and compatibility guidance for channel changes, especially when leaving preview. Preserve historical notes and migration examples. The docs generator reads `internal/version.Module`. If the website version differs, run `npm --prefix docs version "$VERSION" --no-git-tag-version --ignore-scripts` and review both package files.
-3. Read [publication.json](../../../docs/publication.json) and the [publishing guide](../../../docs/README.md#publish-on-github-pages). Follow the owner's explicit choices. `latest` selects the main site, `published` selects permanent URLs and `store` selects release archives. A tag in `published` must also be in `store`. Replacing only the main docs requires changing only `latest`. Never infer retention or publication from the release number. Preserve the existing selection if the owner gives no new direction. Confirm that any selected older editions have verified archives. If the new tag is absent from all three fields, ship the framework without a docs upload or deployment.
+3. Apply the owner's choice from step 1 to `docs/publication.json`. Every tag in `published` must also be in `store`. Confirm that any selected older editions have verified archives. If the new tag is absent from all three fields, ship the framework without a docs upload or deployment.
 4. Add the changelog entry in `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
 5. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
 
