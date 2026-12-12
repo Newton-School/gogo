@@ -16,6 +16,7 @@ help:
 		'audit-dependencies' 'Scan Go dependencies for vulnerabilities (requires network)'
 	@printf '\n%s\n' 'Tests:'
 	@printf '  %-22s %s\n' \
+		'check-harness' 'Check contributor instructions, Go formatting and distribution boundaries' \
 		'check-compatibility' 'Compare public APIs and run the previous release application (optional BASELINE_TAG)' \
 		'test' 'Run Admin JavaScript tests and Go tests with the race detector' \
 		'test-js' 'Run Admin JavaScript tests only' \
@@ -76,7 +77,10 @@ test-modules:
 	go run ./scripts/test-modules
 
 # Keep contributor dependencies outside the framework workspace.
-.PHONY: check-compatibility
+.PHONY: check-harness check-compatibility
+check-harness:
+	GOWORK=off go -C .agents test -count=1 -skip '^TestCompatibility$$' .
+
 check-compatibility:
 	GOWORK=off go -C .agents test -count=1 -run '^TestCompatibility$$' -v .
 
