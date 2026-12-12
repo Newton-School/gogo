@@ -98,8 +98,7 @@ def api_page(package, guide_id, revision, options=None, examples=None):
     title = package["Directory"] if package["Directory"] != "." else "gogo"
     lines = [f"# {title}", "", package["Doc"].strip(), "",
              f"```go\nimport \"{package['Path']}\"\n```", "",
-             f"[Feature guide and examples]({guide_id}.md) · [Compatibility](compatibility.md)", "",
-             "This reference lists the public Go API. Use the feature guide for setup and complete examples; support varies by backend and configuration.", ""]
+             f"[Feature guide and examples]({guide_id}.md) · [Compatibility](compatibility.md)", ""]
     declarations = package["Declarations"]
     for kind, label in [("type", "Types"), ("function", "Functions"), ("constant", "Constants"), ("variable", "Variables")]:
         selected = [d for d in declarations if d["Kind"] == kind]

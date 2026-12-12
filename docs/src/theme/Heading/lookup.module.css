@@ -1,0 +1,31 @@
+.lookup {margin-block: 1rem 1.35rem;}
+.lookup input {
+  appearance: auto;
+  width: 100%;
+  padding: .72rem .95rem;
+  border: 1px solid var(--gogo-border);
+  background: var(--gogo-soft);
+  border-radius: 8px;
+  font: inherit;
+  font-size: .95rem;
+  color: var(--ifm-heading-color);
+}
+.lookup input::placeholder, .count {color: var(--gogo-muted);}
+.lookup input:focus-visible {outline: 2px solid var(--gogo-accent); outline-offset: 2px;}
+.count {font-size: .88rem; margin-block: .7rem;}
+.lookup ul {
+  list-style: none;
+  padding: .5rem;
+  border: 1px solid var(--gogo-border);
+  border-radius: 8px;
+  max-height: 16rem;
+  overflow-y: auto;
+}
+.lookup ul li + li {margin: 0;}
+.lookup a {
+  display: block;
+  border-radius: 6px;
+  padding: .52rem .64rem;
+  font: .9rem/1.4 var(--ifm-font-family-monospace);
+}
+.lookup a:hover, .lookup a:focus-visible {background: var(--ifm-menu-color-background-active);}

@@ -179,7 +179,8 @@ def compile_tree(tree, pages):
         if identifier in used:
             raise ValueError("Duplicate tree page: " + identifier)
         used.add(identifier)
-        return {"type": "doc", "id": identifier, "label": pages[identifier]["title"]}
+        page = pages[identifier]
+        return {"type": "doc", "id": identifier, "label": page.get("sidebarLabel", page["title"])}
 
     def convert(item):
         if isinstance(item, str):
@@ -523,13 +524,34 @@ def focused_pages(sources, legacy_sections, revision):
     return pages, routes
 
 
+def connect_guides(pages):
+    """Connect technical articles with their guide and package using the navigation ownership."""
+    related = {}
+    for key, page in pages.items():
+        if key.startswith("detail-"):
+            parent = page["parent"]
+            related.setdefault(parent, []).append(key)
+            page["source"] += f"\n\n[Back to {pages[parent]['title']}]({parent}.md)"
+    for key, page in pages.items():
+        links = sorted(related.get(key, []), key=lambda item: pages[item]["title"])
+        links.extend(page.get("references", []))
+        if not links:
+            continue
+        items = [f"- [{pages[item]['title']}]({item}.md)" for item in links]
+        page["source"] += '\n\n<div className="related-guides">\n\n**Related guides and reference**\n\n'
+        page["source"] += "\n".join(items) + "\n\n</div>"
+
+
 def generate():
     manifest = json.loads((DOCS / "navigation.json").read_text())
     catalog = json.loads(subprocess.check_output(["go", "run", "./docs/tools/catalog"], cwd=ROOT, text=True))
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     source_pages, _ = collect_pages(manifest, catalog, revision)
     labels = json.loads((DOCS / "labels.json").read_text())
+    guide_ids = {item["id"] for item in manifest}
     for key, page in source_pages.items():
+        if key in guide_ids:
+            continue
         if key in labels:
             page["title"] = labels[key]
         elif page.get("parent") and page.get("file"):
@@ -538,8 +560,12 @@ def generate():
                 page["title"] = "Contracts"
     sections = json.loads((DOCS / "sections.json").read_text())
     pages, routes = focused_pages(source_pages, sections, revision)
+    for key in guide_ids:
+        if key in labels:
+            pages[key]["sidebarLabel"] = labels[key]
     tree = json.loads((DOCS / "tree.json").read_text())
     sidebars = compile_tree(tree, pages)
+    connect_guides(pages)
     content = OUTPUT / "content"
     content.mkdir(parents=True, exist_ok=True)
     # Remove only obsolete generated Markdown, never caller-selected directories.
@@ -548,9 +574,12 @@ def generate():
             path.unlink()
     for page in pages.values():
         body = page["source"]
-        frontmatter = {"title": page["title"], "slug": "/" + page["id"], "pagination_label": page["title"]}
-        if page["id"] == "template-vocabulary":
-            frontmatter["toc_max_heading_level"] = 2
+        frontmatter = {"title": page["title"], "slug": "/" + page["id"], "pagination_label": page.get("sidebarLabel", page["title"])}
+        lookup = {"template-vocabulary": "Find a tag or filter", "settings": "Find an environment variable"}.get(page["id"])
+        if page.get("api"):
+            lookup = "Find a symbol in " + page["title"]
+        if lookup:
+            frontmatter.update(lookup=lookup, toc_max_heading_level=2)
         if page.get("description"):
             frontmatter["description"] = page["description"]
         # JSON string values are valid YAML and safely quote metadata.

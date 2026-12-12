@@ -40,7 +40,9 @@ Sidebar categories only expand or collapse: they never open a document or genera
 | Source | Purpose |
 | --- | --- |
 | `tree.json` | Three sidebar trees with direct feature names and no extra category pages |
-| `labels.json` | Short, direct page names for the sidebar |
+| `labels.json` | Short sidebar labels and technical article names. Guide headings come from `navigation.json` |
+| `recipes/*.md` | Short introductions, examples and outcomes shown before package documentation. Begin each entry with `# detail-…` using its existing page ID |
+| `template-language.json` | A tested expression and explanation for every built-in template tag and filter |
 | `sections.json` | Historical consolidated-page layout, retained only for deep-link compatibility and ownership overrides |
 | `navigation.json` | Source-fragment inventory and public-package ownership |
 | `index.md`, `guides/` | Human-written tutorials and feature explanations |
@@ -83,6 +85,16 @@ Use direct technical feature names. Put the feature's example next to its behavi
 In `fields.json`, model rows are `[kind, title, declaration, behavior, validGoValue, invalidGoValue]`; form/serializer rows are `[kindOrConstructor, declaration, behavior, validInput]`. A null input marks a declaration-only example. Form input is literal submitted text; model and serializer values are Go expressions. The tests compile every declaration and execute each supplied validation example. Backend persistence, authorization and browser behavior still need their separate integration checks.
 
 Add a link from **All features** for every package-owning guide. A working public read example must not be described as authenticated CRUD. A constructor-only field catalog must not be described as end-to-end backend support. Distinguish local-source test evidence, pinned published-module recipes, Docker configuration validation, and a real container runtime test.
+
+## Writing a feature guide
+
+Start with a task a developer can complete. Name the required modules, where to put the code and which objects already exist. Show the smallest useful step, the expected output or state change, and a failure the reader can diagnose. Keep full files visible for sequential tutorials. In reference guides, use a short excerpt followed by a disclosure containing the complete source.
+
+Keep each technical recipe alongside its topic in `recipes/`. Use the same relative document IDs as the feature guides. The generator checks ownership and connects the article to the guide and Go reference. Keep existing heading IDs when revising titles so bookmarks continue to work. Package reference, environment and template lookups use the generated heading index.
+
+To add template syntax, include the expression and an explanation in `template-language.json` and supply any new test context in `examples/template_language_test.go`. The generator checks the engine’s inventory in both directions. The Go test renders each expression using that engine.
+
+The site serves Inter and IBM Plex Mono locally. The production build copies their licenses from the pinned Fontsource packages into `assets/fonts/`. Typography and navigation assets belong to the documentation site only.
 
 ## Verify before committing
 

@@ -28,5 +28,16 @@
   "detail-core-contrib-flatpages-readme": "Flat pages", "detail-core-contrib-redirects-readme": "Redirects",
   "detail-core-contrib-sitemaps-readme": "Sitemaps", "detail-core-contrib-sites-readme": "Sites",
   "detail-core-contrib-syndication-readme": "Feeds", "detail-core-contrib-humanize-readme": "Humanize",
-  "detail-core-health-readme": "Health checks", "detail-core-observability-readme": "Telemetry"
+  "detail-core-health-readme": "Health checks", "detail-core-observability-readme": "Telemetry",
+  "detail-admin-admindocs-readme": "Documentation access", "detail-admin-third-party-notices": "Third-party notices",
+  "detail-core-auth-readme": "Accounts and tokens", "detail-core-signals-readme": "Signal dispatch",
+  "detail-core-i18n-readme": "Locale resolution", "detail-core-static-readme": "Asset collection",
+  "detail-core-serialization-readme": "Import and export", "detail-core-forms-datetime": "Date and time",
+  "detail-core-http-generic": "Generic views", "detail-core-http-generic-models": "Model views",
+  "detail-core-http-generic-day-archive": "Daily archives", "detail-core-http-generic-today-archive": "Today’s archive",
+  "detail-core-http-generic-date": "Dated detail views", "detail-core-http-websocket": "WebSockets",
+  "detail-core-http-generic-create": "Create views", "detail-core-http-generic-update": "Update views",
+  "detail-core-files-service": "File ownership", "detail-core-files-local": "Local storage",
+  "detail-core-files-download": "Private downloads", "detail-core-orm-delete": "Transactional deletion",
+  "detail-core-management-openapi": "Export OpenAPI", "detail-core-orm-window": "Window functions"
 }

@@ -8,7 +8,7 @@
     "file": "docs/guides/async-dashboard.md", "description": "Inspect tasks, workers, queues, periodic schedules, workflows and events in a read-only HTML dashboard."
   },
   {
-    "id": "installation", "title": "Install and prepare", "section": "Start here",
+    "id": "installation", "title": "Install Gogo", "section": "Start here",
     "file": "docs/guides/installation.md", "description": "Install the CLI, prepare a private local database, and choose a native or Docker path."
   },
   {
@@ -24,7 +24,7 @@
     "file": "docs/guides/docker.md", "description": "Copy a complete Dockerfile, Compose file, and ignore rules; build and run your client locally."
   },
   {
-    "id": "features", "title": "All features", "section": "Reference",
+    "id": "features", "title": "Find a feature", "section": "Reference",
     "file": "docs/guides/features.md", "description": "Find every feature family, its implementation guide, examples, and current limitations."
   },
   {
@@ -32,7 +32,7 @@
     "file": "docs/guides/api-writes.md", "description": "Add explicit authenticated mutation routes, atomic audit, conditions, and retry-safe receipts."
   },
   {
-    "id": "admin-wiring", "title": "Set up a working Admin", "section": "Admin",
+    "id": "admin-wiring", "title": "Set up Admin", "section": "Admin",
     "file": "docs/guides/admin-wiring.md", "description": "Wire schemas, migrations, accounts, sessions, login, permissions, and the staff router."
   },
   {
@@ -40,7 +40,7 @@
     "file": "docs/guides/admin-customization.md", "description": "Configure lists, forms, read-only values, relations, and scoped actions using a working product model."
   },
   {
-    "id": "async-wiring", "title": "Wire a queue and worker", "section": "Async",
+    "id": "async-wiring", "title": "Set up a Redis worker", "section": "Async",
     "file": "docs/guides/async-wiring.md", "description": "Connect task definitions to Redis, result storage, worker factories, retries, and separate processes."
   },
   {
@@ -59,7 +59,7 @@
   },
   {
     "id": "quickstart",
-    "title": "Your first project",
+    "title": "Build your first project",
     "section": "Start here",
     "file": "docs/guides/quickstart.md",
     "description": "Create an app, define a model, generate a migration, and serve your first route."
@@ -276,7 +276,7 @@
   },
   {
     "id": "admin",
-    "title": "Admin setup and customization",
+    "title": "Configure models in Admin",
     "section": "Admin",
     "file": "docs/guides/admin.md",
     "packages": [

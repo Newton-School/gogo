@@ -37,10 +37,10 @@
   --gogo-title: #1e3042;
   --search-local-modal-background: var(--ifm-background-surface-color);
   --search-local-hit-background: var(--gogo-soft);
-  --search-local-hit-active-color: var(--ifm-heading-color);
-  --search-local-hit-active-bg: var(--ifm-menu-color-background-active);
+  --search-local-hit-active-color: white;
 }
 [data-theme='dark'] {
+  --search-local-hit-active-color: #10161e;
   --ifm-background-color: #10161e;
   --ifm-background-surface-color: #131b25;
   --ifm-heading-color: #f1f5f9;
@@ -203,8 +203,19 @@ body {font-feature-settings: 'cv05', 'cv11'; -webkit-font-smoothing: antialiased
 @media(max-width:620px) {
   .guide-grid ul {grid-template-columns: 1fr;}
   .gogo-version {display: none;}
-  .navbar .navbar__search-input {width: 8.2rem;}
+  .navbar .navbar__search-input,
+  .navbar .navbar__search-input:not(:focus) {
+    width: clamp(7.4rem, 38vw, 9.5rem);
+    background-position: .65rem center;
+    padding-inline: 2rem 1.4rem;
+  }
   .navbar__items--right {flex: 0 1 auto;}
   .navbar__items {min-width: 0;}
   .theme-doc-markdown table :is(td,th) {min-width: 8rem; padding: .6rem .75rem;}
 }
+
+.related-guides {margin-top: 2.6rem; padding-top: 1.3rem; border-top: 1px solid var(--gogo-border);}
+.related-guides ul {display: flex; flex-wrap: wrap; list-style: none; gap: .55rem; padding: 0;}
+.related-guides li + li {margin-top: 0;}
+.related-guides a {display: block; border: 1px solid var(--gogo-border); border-radius: 7px; padding: .38rem .75rem; font-size: .88rem;}
+.related-guides a:hover {background: var(--gogo-soft);}

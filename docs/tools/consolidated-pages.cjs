@@ -9,6 +9,13 @@ module.exports = function consolidatedPages(context) {
       return [path.join(context.siteDir, 'src', 'feature-links.js')];
     },
     async postBuild({outDir, baseUrl}) {
+      const fonts = path.join(outDir, 'assets', 'fonts');
+      await fs.mkdir(fonts, {recursive: true});
+      for (const dependency of ['@fontsource-variable/inter', '@fontsource/ibm-plex-mono']) {
+        const name = path.basename(dependency);
+        await fs.copyFile(path.join(context.siteDir, 'node_modules', dependency, 'LICENSE'),
+          path.join(fonts, name + '-LICENSE.txt'));
+      }
       const routes = JSON.parse(await fs.readFile(path.join(context.siteDir, '.generated', 'routes.json'), 'utf8'));
       for (const [source, route] of Object.entries(routes)) {
         if (source === route.page) continue;

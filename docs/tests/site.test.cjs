@@ -34,6 +34,36 @@ test('every source has a focused page instead of a hidden section', () => {
   }
 });
 
+test('guides lead to their technical examples and package references', () => {
+  const queries = read('build/docs/queries/index.html');
+  assert.match(queries, /Querying and saving/);
+  assert.match(queries, /class="related-guides"/);
+  assert.match(queries, /href="\/docs\/detail-core-orm-window\/?"/);
+  assert.match(queries, /href="\/docs\/api-core-orm\/?"/);
+  assert.match(read('build/docs/detail-core-orm-window/index.html'), /Back to Querying and saving/);
+  assert.match(read('build/docs/admin-wiring/index.html'), /Set up Admin/);
+  assert.match(read('build/docs/async-wiring/index.html'), /Set up a Redis worker/);
+});
+
+test('reference pages provide local lookup and stable targets', () => {
+  const cases = [
+    ['api-core-orm', 'Find a symbol in core/orm', 'query-filter'],
+    ['template-vocabulary', 'Find a tag or filter', 'safeseq'],
+    ['settings', 'Find an environment variable', 'gogodebug'],
+  ];
+  for (const [page, label, anchor] of cases) {
+    const html = read('build/docs/' + page + '/index.html');
+    assert.ok(html.includes('type="search" aria-label="' + label + '"'), page);
+    assert.ok(html.includes('id="' + page + '-' + anchor + '"'), page);
+  }
+});
+
+test('both self-hosted fonts include their licenses', () => {
+  for (const name of ['inter', 'ibm-plex-mono']) {
+    assert.match(read('build/assets/fonts/' + name + '-LICENSE.txt'), /SIL Open Font License/);
+  }
+});
+
 test('only Docs Admin and Async exist with direct technical page names', () => {
   assert.deepEqual(Object.keys(sidebars), ['docsSidebar', 'adminSidebar', 'asyncSidebar']);
   const config = require('../docusaurus.config.js');
