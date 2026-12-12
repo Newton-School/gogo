@@ -31,6 +31,7 @@ func (c *Connections) taskRuntime() (*taskRuntime, error) {
 	if err != nil {
 		return nil, err
 	}
+	// docs:begin task-broker
 	broker := &asyncredis.Broker{Connection: c.Tasks, Queues: []string{"showcase"}}
 	results := &asyncredis.Results{Connection: c.Results}
 	workflows := &asyncredis.Workflows{Connection: c.Results}
@@ -38,10 +39,15 @@ func (c *Connections) taskRuntime() (*taskRuntime, error) {
 	workers := &asyncredis.Workers{Connection: c.Results}
 	events := &asyncredis.Events{Connection: c.Results}
 	beats := &asyncredis.Beats{Connection: c.Results}
-	client, err := async.NewClient(async.ClientConfig{Registry: tasks.Registry, Broker: broker, Results: results, Workflows: workflows, Schedules: schedules, Presence: workers, Events: events, Queues: []string{"showcase"}})
+	client, err := async.NewClient(async.ClientConfig{
+		Registry: tasks.Registry, Broker: broker, Results: results,
+		Workflows: workflows, Schedules: schedules, Presence: workers,
+		Events: events, Queues: []string{"showcase"},
+	})
 	if err != nil {
 		return nil, err
 	}
+	// docs:end task-broker
 	return &taskRuntime{tasks, client, broker, results, workflows, schedules, workers, events, beats}, nil
 }
 

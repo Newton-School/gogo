@@ -34,6 +34,7 @@ func (c *Connections) Handler(_ *app.Registry, settings conf.Values) (http.Handl
 	if err != nil {
 		return nil, err
 	}
+	// docs:begin site-config
 	site, err := admin.NewSite(admin.Config{
 		Store: adapter, Signer: signer, Policy: auth.ModelPolicy{AllowSuperuser: true}, Header: "Gogo showcase", SiteURL: "/",
 		LoginURL: "/admin/login/", LogoutURL: "/admin/logout/", PasswordChangeURL: "/admin/password-change/", Messages: true,
@@ -45,6 +46,7 @@ func (c *Connections) Handler(_ *app.Registry, settings conf.Values) (http.Handl
 	if err := catalog.RegisterAdmin(site, c.Store); err != nil {
 		return nil, err
 	}
+	// docs:end site-config
 	if err := site.Register(adapter.UserAdmin()); err != nil {
 		return nil, err
 	}

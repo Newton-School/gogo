@@ -1,10 +1,10 @@
-# Set up a working Admin
+# Set up Admin
 
-Admin is a separately installed Go module. A model registration is only one part of setup: a working site also needs a database store, authentication, sessions, signing, CSRF, account routes, and migration registration.
+Give staff a place to manage products, users and groups. Admin runs inside your web application. It uses your database, authentication policy and session store to decide which records each person can view or change.
 
 ## Start with the executable example
 
-Use [the showcase](showcase.md) to see the complete integration before adapting it. In its directory:
+Start the [showcase](showcase.md) and create its first administrator. Run these commands from the showcase directory.
 
 ```sh
 docker compose up --build -d --wait
@@ -12,7 +12,7 @@ docker compose run --rm --no-deps web createadmin
 docker compose run --rm --no-deps web credentials
 ```
 
-The last command displays private bootstrap credentials; do not share its output. Open [the Admin login](http://localhost:8000/admin/login/), sign in, and open Products. This is a single-organization, staff-superuser example, **not** a multi-tenant authorization policy.
+Keep the bootstrap credentials from the last command private. Open [the Admin login](http://localhost:8000/admin/login/), sign in, and open Products. The showcase gives verified staff superusers access to a single organization. Add tenant and object checks before adapting it to a shared application.
 
 ## Install in your client
 
@@ -34,31 +34,58 @@ For Redis sessions, also install the matching `connectors/redis` module. Add a p
 | `config/commands.go` | Explicit bootstrap administrator creation | Your provisioning workflow; never reset users on startup |
 | `config/settings.go` | Select required resources and register commands | Only resources each role needs |
 
-These are real example files, not generated automatically by `startapp`. Replace `example.com/gogo-showcase` imports and remove unrelated Fieldlab/showcase routes when adapting. The [project structure guide](structure.md) explains which pieces the generator supplies.
+These files belong to the showcase. Replace its module path with your own, remove the Fieldlab examples and keep only the routes and services your app needs. The [project structure guide](structure.md) explains which files the generator supplies.
 
 ## Register schemas before applying migrations
 
-The complete registration below includes `auth.Schemas()`, content types, `admin.LogSchema()`, and their migration factories. Your ORM model registry and app migration registry must agree:
+Register the content types, account models and Admin log schema in the app registry and the ORM. Inside the accounts app’s registration function, add the corresponding migrations in dependency order.
+
+{{snippet examples/showcase/config/apps.go admin-migrations}}
+
+<details>
+<summary>See the full app and model registries · config/apps.go</summary>
 
 {{code examples/showcase/config/apps.go}}
 
-Run `go run manage.go migrate` after this registration. Importing Admin does not create tables. Account permission synchronization/bootstrap is explicit; the showcase's `seed` and `createadmin` are custom commands, not built-in names every client gets.
+</details>
+
+Run `go run manage.go migrate --plan` and inspect the plan before `go run manage.go migrate`. The showcase supplies its own `seed` and `createadmin` commands. Decide how to provision accounts and synchronize permissions in your application.
 
 ## Construct the account-aware store
 
+Check the persisted account before granting access. This example rejects anonymous, inactive and non-staff accounts. It rechecks the current authorization version so a revoked session cannot keep using an older grant.
+
+{{snippet examples/showcase/config/accounts.go staff-policy}}
+
+<details>
+<summary>See the complete account store and policy · config/accounts.go</summary>
+
 {{code examples/showcase/config/accounts.go}}
 
-The store rechecks persisted account state and scopes every model. `QueryScope` protects reads; `ValidateWrite` protects proposed changes. These callbacks must enforce your actual domain rules. Do not replace them with unconditional success to make a page load.
+</details>
+
+Apply the check to `QueryScope` for reads and `ValidateWrite` for mutations. In a multi-tenant app, the read predicate must also limit the queryset to the current tenant. Validate both the proposed record and its relations before allowing a write.
 
 ## Mount login, staff pages, and session middleware
 
-The complete handler below shows actual ordering and dependencies. The unrelated public routes are included because this is the example's real root handler, not a partial file with missing helpers:
+Pass the account store and signer to `admin.NewSite`. Use `catalog.RegisterAdmin` to make the product screens available. The signer comes from the private project key and `production` controls the secure cookie setting.
+
+{{snippet examples/showcase/config/urls.go site-config}}
+
+<details>
+<summary>See login, logout, password changes and the full HTTP handler · config/urls.go</summary>
 
 {{code examples/showcase/config/urls.go}}
 
-Read the request from outside to inside: host/security headers → timeout → session loading → current account identity → flash messages → route handler. Login/logout/password-change handlers are explicitly mounted; `/admin/` receives the registered site. The site's mutation handlers enforce CSRF. Do not wrap account identity outside session loading or treat a cookie's contents as a verified principal.
+</details>
 
-The [connection implementation](../../examples/showcase/config/connections.go), [security headers](../../examples/showcase/config/security.go), and [bootstrap commands](../../examples/showcase/config/commands.go) supply the dependencies used here. Run the complete example unchanged first; use this integration checklist when transplanting it into your client.
+Mount the site at `/admin/` with separate routes for login, logout and password changes. Apply middleware in request order.
+
+1. Validate the host, set response headers and enforce a request timeout.
+2. Load the signed session before resolving the current account.
+3. Load flash messages and dispatch the request to the registered route.
+
+The site checks CSRF on mutations. Test those checks alongside the [account permissions](detail-admin-accounts.md) and [model configuration](admin.md).
 
 ## Verify the boundaries
 

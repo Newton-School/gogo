@@ -1,6 +1,8 @@
-# Wire a Redis queue and worker
+# Set up a Redis worker
 
-Read [task declarations](async.md) first. A task definition is not a running queue. This chapter connects the definition to a broker, result store, worker process, and the retry/workflow services the worker needs.
+Send a number to a worker, double it and read the result. A producer submits the job to a Redis queue. A worker consumes it and records the outcome in a result store. Both processes use the same [typed task registry](async.md).
+
+> To try the complete example first, [start the showcase](showcase.md) and jump to [running the processes](async-wiring.md#run-two-processes). The `demoasync` command belongs to the showcase.
 
 ## Install the three optional modules
 
@@ -14,19 +16,33 @@ Set `GOGO_REDIS_URL` in the client, including a dedicated database such as `/1`.
 
 ## Open role-specific connections
 
-This is the showcase resource factory. For Async, focus on `TaskRole` and `ResultRole`; its cache/session roles serve other example features:
+Open one Redis connection with `connector.TaskRole` for the broker and another with `connector.ResultRole` for results and workflows. Inside the resource factory, `role` selects the purpose of each connection.
+
+{{snippet examples/showcase/config/connections.go redis-role}}
+
+<details>
+<summary>See resource startup and shutdown · config/connections.go</summary>
 
 {{code examples/showcase/config/connections.go}}
 
-Each process owns its connections and closes them during shutdown. The task broker connection and result/workflow connection can be different backends in a real deployment. Do not use an evicting, disposable cache for durable task state.
+</details>
+
+Store the connections as `c.Tasks` and `c.Results`. Close both when the process stops. Keep durable task state separate from an evicting cache. The showcase also opens session and cache connections for its web features.
 
 ## Register runtime factories and a producer command
 
-Save equivalent wiring in your project's `config/async.go`. This complete example uses the task holder from [Tasks and workers](async.md):
+After `catalog.NewTasks()` returns the registered tasks, construct the Redis adapters and pass them to the client. The broker and client agree on the queue name `showcase`. The worker must listen on that queue too.
+
+{{snippet examples/showcase/config/async.go task-broker}}
+
+<details>
+<summary>See the client, worker, scheduler and demo command · config/async.go</summary>
 
 {{code examples/showcase/config/async.go}}
 
-Append `connections.AsyncCommands()` to `Project.Commands` in `config/settings.go`. The returned worker runtime includes:
+</details>
+
+Append `connections.AsyncCommands()` to `Project.Commands` in `config/settings.go`. The worker factory returns these components.
 
 | Component | Why it is there |
 | --- | --- |
@@ -39,13 +55,13 @@ The checkout showcase also registers a Beat factory and observation ports for th
 
 ## Run two processes
 
-With the showcase's native configuration, terminal one:
+For a native showcase, start the worker in the first terminal.
 
 ```sh
 go run manage.go worker --queues showcase --concurrency 2
 ```
 
-Terminal two:
+Leave the worker running. In a second terminal, submit each type of job.
 
 ```sh
 go run manage.go demoasync task
@@ -55,7 +71,13 @@ go run manage.go demoasync chain
 go run manage.go demoasync chord
 ```
 
-For Docker, Compose already starts the worker; run `docker compose run --rm --no-deps web demoasync task`. The simple task accepts input 21 and returns 42. Admission prints an identity before completion prints the result. If the worker is stopped, accepted work does not become a completed result merely because the producer succeeded.
+If you use Docker, Compose already runs the worker. Submit a task from the web container.
+
+```sh
+docker compose run --rm --no-deps web demoasync task
+```
+
+The simple task accepts `21` and returns `42`. The task ID confirms admission. If you see an ID but no result, check that the worker is running on `showcase` and uses the same registry and Redis database as the producer.
 
 ## Publish from your own handler or service
 

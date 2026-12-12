@@ -20,6 +20,7 @@ func AccountModels() auth.AccountModels { return auth.AccountModels{} }
 // staff superusers administer all records. It is NOT a tenant isolation example.
 // Every boundary rechecks persisted auth_version; posted account IDs and flags
 // never establish the actor's authority.
+// docs:begin staff-policy
 func (c *Connections) authorizeStaff(ctx context.Context, p auth.Principal) error {
 	if !p.Authenticated || !p.Active || !p.Staff || !p.Superuser || p.AuthVersion == 0 {
 		return auth.ErrPermissionDenied
@@ -34,6 +35,7 @@ func (c *Connections) authorizeStaff(ctx context.Context, p auth.Principal) erro
 	return nil
 }
 
+// docs:end staff-policy
 func (c *Connections) accountStore() (*admin.AccountStore, error) {
 	factories := catalog.Factories()
 	for key, factory := range fieldlab.Factories() {

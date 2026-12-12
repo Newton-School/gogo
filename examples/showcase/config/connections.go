@@ -47,6 +47,7 @@ func (c *Connections) Resources(settings conf.Values, names []string) ([]app.Res
 	if slices.Contains(names, "redis") {
 		for _, role := range []connector.Role{connector.CacheRole, connector.SessionRole, connector.TaskRole, connector.ResultRole} {
 			resources = append(resources, app.Resource{Name: "redis_" + string(role), Open: func(ctx context.Context) (func(context.Context) error, error) {
+				// docs:begin redis-role
 				connection, err := connector.Open(ctx, connector.Config{
 					URL: settings.Secret("GOGO_REDIS_URL").Reveal(), Role: role,
 					Development: settings.String("GOGO_ENV") != "production", Production: settings.String("GOGO_ENV") == "production",
@@ -55,6 +56,7 @@ func (c *Connections) Resources(settings conf.Values, names []string) ([]app.Res
 				if err != nil {
 					return nil, errors.New("Redis connection failed; check URL, database, version and durability configuration")
 				}
+				// docs:end redis-role
 				switch role {
 				case connector.CacheRole:
 					c.Cache = connection

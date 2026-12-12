@@ -20,6 +20,7 @@ func InstalledApps() []app.Config {
 		}
 		return r.Register("migrations", "fieldlab", fieldmigrations.All)
 	}}, {Name: "showcase.accounts", Label: "accounts", Register: func(r *app.Registry) error {
+		// docs:begin admin-migrations
 		for _, schema := range builtinSchemas() {
 			if err := r.Register("models", schema.Key(), schema); err != nil {
 				return err
@@ -28,6 +29,7 @@ func InstalledApps() []app.Config {
 		all := append(contenttypes.Migrations(), AccountModels().Migrations()...)
 		all = append(all, admin.Migrations()...)
 		return r.Register("migrations", "accounts", []migrations.Migration(all))
+		// docs:end admin-migrations
 	}}}
 }
 
