@@ -194,7 +194,7 @@ body {font-feature-settings: 'cv05', 'cv11'; -webkit-font-smoothing: antialiased
 .guide-grid li:has(a:is(:hover,:focus-visible)) {background: var(--gogo-soft); border-color: var(--gogo-accent);}
 @media(max-width:996px) {
   .navbar__items--right {gap: .35rem;}
-  .navbar__search {right: .75rem; position: static;}
+  .navbar .navbar__search {position: relative; inset: auto; margin-left: 0;}
   .navbar__brand {font-size: 1.25rem;}
   .gogo-brand {margin-right: 0;}
   .theme-doc-markdown {margin-inline: auto;}
@@ -206,7 +206,6 @@ body {font-feature-settings: 'cv05', 'cv11'; -webkit-font-smoothing: antialiased
   .navbar .navbar__search-input,
   .navbar .navbar__search-input:not(:focus) {
     width: clamp(7.4rem, 38vw, 9.5rem);
-    background-position: .65rem center;
     padding-inline: 2rem 1.4rem;
   }
   .navbar__items--right {flex: 0 1 auto;}
