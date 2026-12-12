@@ -1,26 +1,18 @@
 # Gogo
 
-A Go backend framework under development with structured applications, its own ORM, an optional Admin module, and an optional Async task system. PostgreSQL and Redis are the initial external data backends.
+Gogo is a Go framework for building web applications and services. Define models,
+generate migrations, query PostgreSQL and serve HTTP APIs in one project.
+Install **Admin** for staff interfaces or **Async** for background jobs and scheduled work.
 
-## Documentation
+**Current preview** · [v1.0.0-alpha.4](https://github.com/Newton-School/gogo/releases/tag/v1.0.0-alpha.4)
+· [Release notes](releases/v1.0.0-alpha.4.md)
+· [Compatibility and upgrades](docs/guides/compatibility.md)
 
-Start with the [developer documentation](docs/index.md), [first-project tutorial](docs/guides/quickstart.md),
-or [documentation build instructions](docs/README.md). Run `make docs-dev` and visit
-[localhost:3000](http://localhost:3000) for the Docusaurus documentation site.
-The three documentation tabs are **Docs**, **Admin**, and **Async**.
-Quickstart covers installation, a basic project, running/building,
-a database-backed API, and Docker on one page. Each feature page contains examples,
-options, detailed contracts and its Go API reference. The [feature map](docs/guides/features.md)
-links to the setup, examples, and limitations for each feature family.
-To preview the production site with local full-text search, run `make docs` then
-`make docs-serve`. Node.js 20.19+ on the 20.x line or Node.js 22.12+, npm, Python 3.10+, and Go are documentation-build
-tools only; no Gogo server, PostgreSQL, Redis, or framework `.env` is needed.
+## Create a project
 
-## Alpha release
-
-The rebuilt framework is published as **[v1.0.0-alpha.4](https://github.com/Newton-School/gogo/releases/tag/v1.0.0-alpha.4)**. This is a preview, not stable
-1.0 or complete Django/Celery parity. See the [release and migration notes](releases/v1.0.0-alpha.4.md)
-for all six module versions and compatibility boundaries.
+Use Go 1.26.12 or later. Run these commands outside the framework checkout.
+Pin the preview explicitly because `@latest` can resolve to the older, incompatible
+release line.
 
 ```sh
 go install github.com/Newton-School/gogo/cmd/gogo@v1.0.0-alpha.4
@@ -28,70 +20,83 @@ gogo startproject storefront --module example.com/storefront
 cd storefront
 go mod tidy
 go run manage.go startapp catalog
+go run manage.go help
 ```
 
-Configure the generated `.env` before `check`, migrations or serving. Required
-secrets have no built-in credential defaults. Pin this prerelease explicitly;
-`@latest` may select the older stable implementation.
+You now have a project with an app registered in `config/apps.go`.
+Follow [installation](docs/guides/installation.md) to start a dedicated PostgreSQL
+database and set `GOGO_DATABASE_URL` in the generated private `.env` file.
+Then run the project checks and start the development server.
 
-## Runnable showcase
+```sh
+go run manage.go check
+go run manage.go runserver
+```
 
-Start with [examples/showcase](examples/showcase/README.md): a client using public
-imports and this checkout's modules through `go.work` (also inside Docker).
-It connects PostgreSQL models and migrations, authenticated Admin, a scoped
-public API, forms, Redis cache/sessions, separate Async worker and Beat processes,
-and an authenticated task dashboard.
+Open [the local application](http://127.0.0.1:8000/). Keep credentials out of
+version control and use `.env.example` to document the required settings.
 
-Since alpha.2, Redis has no application namespace: select a dedicated database
-with `GOGO_REDIS_URL`, such as `redis://127.0.0.1:6379/1`. When upgrading from alpha.1,
-existing prefixed Redis state is not
-automatically migrated or deleted; read the [upgrade notes](docs/guides/connectors.md#upgrade-from-prefixed-keys).
+## Documentation
 
-Its [coverage map](examples/showcase/COVERAGE.md) groups 40 model kinds, 29 form
-kinds, 21 widget configurations, 23 API serializer field constructors and
-additional executable recipes by feature. It labels descriptor-only support,
-compile-only examples and remaining gaps explicitly.
+For the complete guides, searchable package reference and tested examples,
+run the following from the root of this repository.
 
-## Independent services
+```sh
+make docs
+make docs-serve
+```
 
-Alpha.3 adds `startservice` and service-specific build/reload targets. Keep
-independently deployed binaries under `services/` in the same Go module, sharing
-domain apps and selecting only the dependencies each service needs. See the
-[Services guide](docs/guides/project-services.md) and
-[runnable services example](examples/services/README.md) for shared PostgreSQL
-data, service-to-service HTTP calls and Redis-backed background tasks.
+Open [the documentation](http://127.0.0.1:3000/). The documentation build uses
+Go, Python 3.10+, npm and Node.js 20.19+ on the 20.x line or 22.12+.
+The site runs locally without a database, Redis or application credentials.
+See the [documentation guide](docs/README.md) for live editing and verification.
+
+| Section | Start here |
+| --- | --- |
+| Docs | Follow the storefront tutorial from a first model through a database-backed API and a Docker image. Explore routing, forms, templates, authentication and storage. |
+| Admin | Register a model, protect the staff interface, customize forms and lists, and manage accounts. |
+| Async | Register a task, start a worker, handle retries, compose workflows and inspect the dashboard. |
+
+## Run the showcase
+
+The [showcase application](examples/showcase/README.md) combines a public catalog,
+forms, an authenticated Admin site, Redis sessions, a worker, a scheduler and
+a task dashboard. Use the full matching checkout and Docker Compose v2.
+
+```sh
+cd examples/showcase
+docker compose up --build -d --wait
+```
+
+Try the [products API](http://localhost:8000/api/v1/products/) or follow the
+[showcase setup](examples/showcase/README.md#run-locally-with-docker) for staff access.
+The [coverage map](examples/showcase/COVERAGE.md) distinguishes working examples,
+compile-only recipes and remaining limitations.
+
+For independent deployments, use [the services example](examples/services/README.md)
+to share domain code across binaries with their own resources and build targets.
 
 ## Contributor checks
 
-Go 1.26.12 or newer is required by every module and generated client. Use a
-current patched toolchain: older Go 1.26 releases include filesystem-confinement
-and HTTP/template security issues ([Go release history](https://go.dev/doc/devel/release)).
-The Go command can select the required toolchain automatically; no global Go
-installation change is required.
+Run `make help` for the complete command list. The workspace uses the Go toolchain
+declared in each module. Admin JavaScript tests use Node.js 20+ built-ins.
 
-Run `make test` for workspace race tests and Admin JavaScript contract tests.
-The latter use Node.js 20+ built-ins only, with no npm dependencies or browser;
-`make test-js` runs them separately. Node.js is a contributor test dependency,
-not a dependency of installing, building or running any public Go module.
+| Command | What it checks |
+| --- | --- |
+| `make test` | Workspace tests with the race detector and Admin JavaScript tests |
+| `make test-js` | Admin JavaScript tests in isolation |
+| `make test-modules` | All six public modules and a generated client with workspace overrides disabled |
+| `make test-integration` | PostgreSQL and Redis behavior using owned disposable fixtures |
+| `make vet build` | Static checks and compilation |
+| `make docs-check` | Go examples, tutorial clients, documentation coverage, production build, search and links |
+| `make audit-dependencies` | Pinned Go vulnerability scanner against the workspace and selected standard library |
 
-`make test-modules` verifies the six public modules with workspace overrides
-disabled and builds a fresh generated consumer. `make test-integration`
-requires supported PostgreSQL and Redis tooling and uses owned disposable
-fixtures; ordinary tests may explicitly skip unavailable local services.
-Run `make vet build` for the workspace static and compilation checks.
+Integration tests require supported PostgreSQL and Redis tooling. Check for skipped
+services before reporting coverage. Independent module tests use the packaged
+framework sources and the configured `GOPROXY` for third-party dependencies.
+A file proxy can supply cached artifacts during an outage. The tests still use
+a fresh module cache and verify checksums. Identify cached runs in test reports.
 
-`make audit-dependencies` runs the pinned Go vulnerability scanner against all
-workspace modules and the selected Go standard library. It queries the live Go
-vulnerability database and requires network access; it does not add a runtime
-dependency to client projects. Reachable vulnerabilities fail the command.
-Verbose output also lists advisories for unused packages inside required
-modules; distinguish those from vulnerabilities affecting imported code. Record
-the source revision and toolchain with results: a clean scan is dated evidence,
-not a security guarantee or a replacement for code review and integration tests.
-
-Independent-module tests use their packaged Gogo sources first, then the
-configured `GOPROXY` for third-party dependencies (the public Go proxy by
-default). An explicitly configured file proxy can reuse already downloaded
-dependency artifacts during an outage; tests still get a fresh module cache,
-workspace overrides stay disabled and dependency checksum verification is not
-disabled. Report cached-dependency verification separately from a network install.
+The dependency audit queries the live Go vulnerability database. Record the
+revision and Go toolchain with the results. Reachable vulnerabilities fail the
+check. Verbose output can also mention unused packages in required modules.
