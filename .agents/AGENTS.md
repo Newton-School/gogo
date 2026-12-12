@@ -30,6 +30,8 @@ Follow the owner's current request. Work in source, tests and documentation with
 
 Use `make help` to find checks. Follow rules 15 and 19. Regenerate affected documentation from its source. Review the whole diff and report actual results, unverified behavior and any remaining risks. Distinguish proposals from implemented changes.
 
+When you find a recurring mistake, an undocumented convention or a regression that escaped verification, update the owning rule or example when appropriate. Prefer an automated regression check for behavior a test can enforce.
+
 ## Releases
 
 When asked to prepare, publish, resume or verify a Gogo release, follow `.agents/skills/release/SKILL.md` within the requested scope. A readiness review is read-only. A request to commit or push does not authorize tagging or publishing.

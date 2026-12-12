@@ -15,7 +15,15 @@ Compare the current behavior with the latest applicable release. Inspect consume
 
 ## Example
 
-`core/db/backend.go` keeps `IndexLifecycleEditor` separate from `SchemaEditor`. A provider lacking the optional capability can still implement the original interface. Attempting an unsupported removal must fail before DDL.
+Adding `RemoveModelIndex` to `db.SchemaEditor` would break providers that implement the published interface. See the optional `IndexLifecycleEditor` in `core/db/backend.go` and the capability check in `core/migrations/migrations.go`. Unsupported removal fails before DDL.
+
+```go
+editor, ok := e.Editor.(db.IndexLifecycleEditor)
+if !ok {
+    return &db.Error{Code: db.UnsupportedFeature, Message: "Historical index removal requires a definition-aware schema editor"}
+}
+return editor.RemoveModelIndex(ctx, executor, schema, index)
+```
 
 ## Verify
 

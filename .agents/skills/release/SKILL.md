@@ -13,6 +13,7 @@ Read the root rules, especially 06, 07 and 15–19. Run from the repository root
 - Check `git status --short --branch`, `git fetch origin --tags`, `git ls-remote --tags origin` and `gh release list`. For publication verify authenticated repository access, a clean current `master` and no unintegrated remote work. Never switch branches or discard unrelated changes.
 - Use the requested semantic version. If unspecified, infer the next version only when the release line and scope are unambiguous. Confirm an ambiguous target before writing version files. Never promote an alpha to stable implicitly. Compare tags, including prereleases, on the same implementation line. The older v0 stable line is a different implementation.
 - Record the previous root tag as `BASELINE_TAG`. Review its release notes, assets and full diff through the candidate, especially client defaults, exported symbols, generated projects, persisted data and upgrade order. Check each intended tag and the GitHub release for collisions before editing. Follow the recovery rules below for an existing publication.
+- When no version is specified, use the highest impact since that baseline. On a stable line, increment patch for compatible fixes, minor for compatible additions and major for a breaking contract. A v2+ major also needs a Go module path migration and a client upgrade plan before publication. On a prerelease line, advance the existing prerelease counter unless a channel change is requested. Explain the choice with evidence from the diff. Never silently skip a failing compatibility check.
 
 ## 2. Prepare one version
 
@@ -20,7 +21,7 @@ Use `VERSION` without the leading v and `TAG=v$VERSION`. All six modules share t
 
 1. Set `internal/version/version.go`. Align public, example and integration module requirements and `go.work` versioned replacements. Keep local replacements out of published manifests. Check CLI output and generated project pins.
 2. Search for the old version with `git grep -F`. Update current README files, guides, docs generator, website manifest and lockfile, site tests, examples and third-party notices. Review release-channel claims and compatibility guidance separately. Preserve historical notes and examples that describe old versions.
-3. Write `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
+3. Add the changelog entry in `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
 4. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
 
 ## 3. Verify the release candidate

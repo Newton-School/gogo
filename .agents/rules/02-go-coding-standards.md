@@ -15,7 +15,12 @@ Read the neighboring function, its receiver type and callers. Check whether the 
 
 ## Example
 
-`core/orm/query.go` returns a derived query. Appending to `q.selectAST.Fields` on a value copy can overwrite another query's backing array. Follow the existing `q.clone()` pattern before modifying the selection.
+`Query.Only` in `core/orm/query.go` returns a derived query. Assigning `q.selectAST.Fields = fields` would let later changes to the caller's slice change the query. Clone the query and copy caller-owned fields before adding required keys.
+
+```go
+q = q.clone()
+q.selectAST.Fields = append([]string(nil), fields...)
+```
 
 ## Verify
 
