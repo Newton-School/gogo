@@ -321,7 +321,7 @@ test('hash navigation expands the referenced contract or declaration', () => {
   const details = {tagName: 'DETAILS', open: false, parentElement: null};
   let scrolled = false;
   const target = {parentElement: details, scrollIntoView() { scrolled = true; }};
-  const context = {routes, requestAnimationFrame(callback) { callback(); }, document: {getElementById(id) { return id === 'models-definition' ? target : null; }}};
+  const context = {editions: {current: routes}, requestAnimationFrame(callback) { callback(); }, document: {getElementById(id) { return id === 'models-definition' ? target : null; }}};
   vm.createContext(context);
   vm.runInContext(source + '\nonRouteDidUpdate({location: {pathname: "/docs/models/", hash: "#models-definition"}});', context);
   assert.equal(details.open, true);
@@ -331,7 +331,7 @@ test('hash navigation expands the referenced contract or declaration', () => {
 test('old feature anchors navigate to focused pages', () => {
   const source = read('src/feature-links.js').replace(/^import .+;\n/m, '').replace('export function', 'function');
   let destination;
-  const context = {routes, requestAnimationFrame(callback) {callback();}, document: {getElementById() {return null;}}, window: {location: {replace(value) {destination = value;}}}};
+  const context = {editions: {current: routes}, requestAnimationFrame(callback) {callback();}, document: {getElementById() {return null;}}, window: {location: {replace(value) {destination = value;}}}};
   vm.runInNewContext(source + '\nonRouteDidUpdate({location: {pathname: "/docs/models/", hash: "#api-core-models-field"}});', context);
   assert.equal(destination, '/docs/api-core-models/#api-core-models-field');
 });

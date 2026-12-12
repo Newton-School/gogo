@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "generate": "python3 generate.py",
+    "generate": "python3 generate.py && python3 publication.py prepare",
     "start": "npm run generate && docusaurus start --host 127.0.0.1 --port 3000 --no-open",
     "build": "npm run generate && docusaurus build",
     "serve": "docusaurus serve --host 127.0.0.1 --port 3000 --no-open",

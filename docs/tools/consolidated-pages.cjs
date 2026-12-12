@@ -31,9 +31,9 @@ module.exports = function consolidatedPages(context) {
       return [path.join(context.siteDir, 'src', 'feature-links.js')];
     },
     async postBuild({outDir, baseUrl}) {
-      const coverage = await fs.readFile(path.join(context.siteDir, '.generated', 'coverage.json'), 'utf8');
-      const {version, sourceRevision} = JSON.parse(coverage);
-      await fs.writeFile(path.join(outDir, 'version.json'), JSON.stringify({version, sourceRevision}) + '\n');
+      const editions = require('../.generated/editions.json');
+      await fs.writeFile(path.join(outDir, 'version.json'), JSON.stringify(editions.current) + '\n');
+      await fs.writeFile(path.join(outDir, 'versions.json'), JSON.stringify(editions) + '\n');
       for (const [source, page] of Object.entries(previousGuides)) {
         await fs.access(path.join(outDir, 'docs', page, 'index.html'));
         const output = path.join(outDir, source);
@@ -52,15 +52,24 @@ module.exports = function consolidatedPages(context) {
         await fs.copyFile(path.join(context.siteDir, 'node_modules', dependency, 'LICENSE'),
           path.join(fonts, name + '-LICENSE.txt'));
       }
-      const routes = JSON.parse(await fs.readFile(path.join(context.siteDir, '.generated', 'routes.json'), 'utf8'));
-      for (const [source, route] of Object.entries(routes)) {
-        if (source === route.page) continue;
-        if (![source, route.page, route.anchor].every(value => /^[a-z0-9-]+$/.test(value))) throw new Error('Unsafe documentation redirect');
-        const target = `${baseUrl}docs/${route.page}/`;
-        const data = JSON.stringify({target, anchor: route.anchor, anchors: route.anchors}).replace(/</g, '\\u003c');
-        const output = path.join(outDir, 'docs', source);
-        await fs.mkdir(output, {recursive: true});
-        await fs.writeFile(path.join(output, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Documentation moved</title><link rel="canonical" href="${target}"></head><body><p>This section is now part of <a href="${target}#${route.anchor}">the feature reference</a>.</p><script>const route=${data};let hash='';try{hash=decodeURIComponent(location.hash.slice(1))}catch{}location.replace(route.target+'#'+(Object.hasOwn(route.anchors,hash)?route.anchors[hash]:route.anchor));</script></body></html>`);
+      const editionsRoutes = require('../.generated/edition-routes.json');
+      for (const [edition, routes] of Object.entries(editionsRoutes)) {
+        const prefix = edition === 'current' ? '' : edition + '/';
+        if (prefix) {
+          const directory = path.join(outDir, 'docs', edition);
+          await fs.writeFile(path.join(directory, 'version.json'), JSON.stringify(editions[edition]) + '\n');
+          await fs.writeFile(path.join(directory, 'index.html'),
+            `<!doctype html><meta http-equiv="refresh" content="0;url=${baseUrl}docs/${prefix}index/"><a href="${baseUrl}docs/${prefix}index/">Open documentation</a>`);
+        }
+        for (const [source, route] of Object.entries(routes)) {
+          if (source === route.page) continue;
+          if (![source, route.page, route.anchor].every(value => /^[a-z0-9-]+$/.test(value))) throw new Error('Unsafe documentation redirect');
+          const target = `${baseUrl}docs/${prefix}${route.page}/`;
+          const data = JSON.stringify({target, anchor: route.anchor, anchors: route.anchors}).replace(/</g, '\\u003c');
+          const output = path.join(outDir, 'docs', prefix, source);
+          await fs.mkdir(output, {recursive: true});
+          await fs.writeFile(path.join(output, 'index.html'), `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>Documentation moved</title><link rel="canonical" href="${target}"></head><body><p>This section is now part of <a href="${target}#${route.anchor}">the feature reference</a>.</p><script>const route=${data};let hash='';try{hash=decodeURIComponent(location.hash.slice(1))}catch{}location.replace(route.target+'#'+(Object.hasOwn(route.anchors,hash)?route.anchors[hash]:route.anchor));</script></body></html>`);
+        }
       }
     },
   };

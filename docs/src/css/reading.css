@@ -68,6 +68,7 @@ body {font-feature-settings: 'cv05', 'cv11'; -webkit-font-smoothing: antialiased
 .navbar__brand {font-weight: 740; font-size: 1.46rem; letter-spacing: -.055em; color: var(--ifm-heading-color); margin: 0;}
 .navbar__logo {height: 33px; width: 33px; margin-right: 0;}
 .gogo-version {padding: .18rem .44rem; border: 1px solid var(--gogo-border); font: .72rem/1.4 var(--ifm-font-family-monospace); color: var(--gogo-muted); border-radius: 6px; background: var(--gogo-soft);}
+select.gogo-version {cursor: pointer; max-width: 12rem;}
 .gogo-version:hover {text-decoration: none; border-color: currentColor;}
 .navbar__link {font-size: .92rem; font-weight: 550; margin: 0 .85rem; padding: 0 .15rem; line-height: var(--ifm-navbar-height);}
 .navbar__link--active {box-shadow: inset 0 -3px var(--gogo-accent);}
@@ -202,7 +203,7 @@ body {font-feature-settings: 'cv05', 'cv11'; -webkit-font-smoothing: antialiased
 }
 @media(max-width:620px) {
   .guide-grid ul {grid-template-columns: 1fr;}
-  .gogo-version {display: none;}
+  select.gogo-version {max-width: 6rem; padding-inline: .15rem;}
   .navbar .navbar__search-input,
   .navbar .navbar__search-input:not(:focus) {
     width: clamp(7.4rem, 38vw, 9.5rem);

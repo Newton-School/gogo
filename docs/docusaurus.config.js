@@ -1,5 +1,13 @@
 const {themes} = require('prism-react-renderer');
 const pages = process.env.DOCS_TARGET === 'github-pages';
+const editions = require('./.generated/editions.json');
+const versions = Object.fromEntries(Object.entries(editions).map(([key, {version}]) => [key, {
+  label: version,
+  path: key === 'current' ? '' : key,
+  banner: key === 'current' || version === editions.current.version ? 'none' : 'unmaintained',
+  badge: false,
+  noIndex: key !== 'current',
+}]));
 
 /** @type {import('@docusaurus/types').Config} */
 module.exports = {
@@ -19,7 +27,9 @@ module.exports = {
   },
   presets: [['classic', {
     docs: {
-      path: '.generated/content',
+      path: '.generated/primary',
+      lastVersion: 'current',
+      versions,
       sidebarPath: require.resolve('./sidebars.js'),
       showLastUpdateAuthor: false,
       showLastUpdateTime: false,
@@ -35,7 +45,9 @@ module.exports = {
     language: ['en'],
     indexBlog: false,
     indexPages: true,
-    docsDir: '.generated/content',
+    // Search archived guides locally while keeping them out of public search engines.
+    forceIgnoreNoIndex: true,
+    docsDir: '.generated/primary',
     docsRouteBasePath: '/docs',
     highlightSearchTermsOnTargetPage: true,
     searchResultLimits: 8,

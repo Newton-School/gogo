@@ -1,4 +1,4 @@
-import routes from '@site/.generated/routes.json';
+import editions from '@site/.generated/edition-routes.json';
 
 // A linked declaration must be visible even when its reference is collapsed.
 export function onRouteDidUpdate({location}) {
@@ -6,7 +6,9 @@ export function onRouteDidUpdate({location}) {
   requestAnimationFrame(() => {
     let anchor;
     try { anchor = decodeURIComponent(location.hash.slice(1)); } catch { return; }
-    const page = location.pathname.split('/').filter(Boolean).pop();
+    const parts = location.pathname.split('/').filter(Boolean);
+    const page = parts.pop();
+    const routes = editions[parts.pop()] || editions.current;
     const moved = routes[page]?.legacyAnchors?.[anchor];
     if (!document.getElementById(anchor) && moved && moved.page !== page) {
       const base = location.pathname.replace(/\/[^/]+\/?$/, '/');
