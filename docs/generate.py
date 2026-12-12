@@ -608,6 +608,13 @@ def generate():
         (content / (page["id"] + ".md")).write_text("---\n" + header + "\n---\n\n" + body.rstrip() + "\n")
     (OUTPUT / "sidebars.json").write_text(json.dumps(sidebars, indent=2) + "\n")
     (OUTPUT / "routes.json").write_text(json.dumps(routes, indent=2) + "\n")
+    catalog_examples = DOCS / "snippets" / "catalog"
+    storefront = {
+        "model": extract_example((catalog_examples / "models.go").read_text(), "model-struct"),
+        "publish": extract_example((catalog_examples / "queries.go").read_text(), "publish-product"),
+        "serializer": (DOCS / "snippets/storefront/apps/catalog/serializers.go.txt").read_text().strip(),
+    }
+    (OUTPUT / "storefront.json").write_text(json.dumps(storefront, indent=2) + "\n")
     summary = {"version": catalog["Version"], "sourceRevision": revision, "pages": len(pages), "sourceDocuments": len(source_pages), "featureGuides": len(manifest),
                "technicalGuides": sum("parent" in p for p in source_pages.values()), "publicPackages": len(catalog["Packages"]),
                "declarations": sum(len(p["Declarations"]) for p in catalog["Packages"]), "settings": len(catalog["Settings"]),

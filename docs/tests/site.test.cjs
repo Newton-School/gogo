@@ -121,15 +121,34 @@ test('all documents are leaf nodes exactly once in the correct feature hierarchy
   assert.ok(!fs.existsSync(path.join(root, 'build/docs/category')), 'No category landing pages should be generated');
 });
 
-test('the home URL opens technical documentation instead of a marketing page', () => {
-  assert.ok(read('build/index.html').includes(`href="${base}docs/index/"`));
+test('the standalone homepage introduces the selected release and links into the reader', () => {
+  const html = read('build/index.html');
+  const {version} = JSON.parse(read('build/version.json'));
+  assert.match(html, /id="gogo-title"/);
+  assert.doesNotMatch(html, /theme-doc-sidebar|http-equiv="refresh"/i);
+  assert.ok(html.includes('go install github.com/Newton-School/gogo/cmd/gogo@' + version));
+  assert.ok(html.includes('https://github.com/Newton-School/gogo/releases/tag/' + version));
+  for (const page of ['index', 'quickstart', 'admin-wiring', 'async-wiring', 'showcase', 'packages']) {
+    assert.ok(html.includes(`href="${base}docs/${page}/"`), page);
+  }
+  assert.match(html, /aria-label="Copy install command"/);
+  assert.match(html, /apps\/catalog\/models\.go/);
+});
+
+test('homepage examples match the code in the storefront guides', () => {
+  const examples = JSON.parse(read('.generated/storefront.json'));
+  for (const [example, guide] of [['model', 'quickstart'], ['publish', 'queries'], ['serializer', 'tutorial-api']]) {
+    assert.ok(read(`.generated/content/${guide}.md`).includes(examples[example]), example);
+  }
+});
+
+test('the documentation introduction keeps the sidebar and quickstart', () => {
   const html = read('build/docs/index/index.html');
   assert.match(html, /theme-doc-sidebar/);
   assert.match(html, /\/docs\/quickstart\//);
   assert.ok(html.includes(coverage.version));
   if (coverage.version.includes('-')) assert.match(html, /preview|prerelease/i);
   else assert.doesNotMatch(html, /not a stable 1\.0/);
-  assert.doesNotMatch(html, /From your first route/);
 });
 
 test('deployment identifies the source and keeps links inside the site base', () => {

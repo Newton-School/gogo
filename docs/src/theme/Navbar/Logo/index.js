@@ -31,5 +31,7 @@ function VersionSelector() {
 }
 
 export default function NavbarLogo() {
-  return <div className="gogo-brand"><Logo /><VersionSelector /></div>;
+  const home = useBaseUrl('/');
+  const {pathname} = useLocation();
+  return <div className="gogo-brand"><Logo />{pathname !== home && <VersionSelector />}</div>;
 }

@@ -1,0 +1,379 @@
+/* Scope the warmer palette to the product home, including its shared navbar. */
+:global(html):has(.home) {
+  --paper: #fcf4e5;
+  --surface: #fffef9;
+  --ink: #102f2a;
+  --body: #415951;
+  --green: #00745a;
+  --line: #d9dfd4;
+  --tint: #d9f2df;
+  --block: #7cc8a3;
+  --content: min(85.5vw, 78rem);
+}
+
+:global(html[data-theme='dark']):has(.home) {
+  --paper: #001d20;
+  --surface: #082729;
+  --ink: #fff9ed;
+  --body: #b7d1cb;
+  --green: #68e0b7;
+  --line: #285052;
+  --tint: #0e3938;
+  --block: #166354;
+}
+
+:global(html):has(.home) :global(.navbar) {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+  --ifm-navbar-link-color: var(--ink);
+  --ifm-navbar-link-hover-color: var(--green);
+}
+
+:global(html):has(.home) :global(.navbar__inner) {
+  max-width: var(--content);
+  margin-inline: auto;
+}
+
+:global(html):has(.home) :global(.navbar__brand) {
+  color: var(--ink);
+  font-size: 1.6rem;
+}
+
+:global(html):has(.home) :global(.navbar__search-input) {
+  background-color: transparent;
+  border-color: var(--line);
+}
+
+.home {
+  color: var(--ink);
+  background: var(--surface);
+  --ifm-heading-color: var(--ink);
+  --ifm-link-color: var(--green);
+  --ifm-link-hover-color: var(--green);
+}
+
+.container {width: var(--content); margin-inline: auto;}
+.home :is(h1, h2, p) {margin: 0;}
+.home :is(button, a) {touch-action: manipulation;}
+.home button {cursor: pointer; font-family: inherit;}
+.home a {text-decoration: none;}
+.home :focus-visible {outline: 3px solid var(--green); outline-offset: 4px;}
+.home p {color: var(--body);}
+
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  overflow: hidden;
+}
+
+/* Let the landscape bleed to the right and settle on the bottom edge. */
+.artwork {
+  position: absolute;
+  z-index: -1;
+  right: 0;
+  bottom: 0;
+  width: min(65.5%, 67rem);
+  aspect-ratio: 3 / 2;
+  max-height: 96%;
+  background: url('./express-day.webp') no-repeat right bottom / 100% 100%;
+  mask-image: linear-gradient(to right, transparent, #0002 10%, #000 34%),
+              linear-gradient(to bottom, transparent, #000 2.2%);
+  mask-composite: intersect;
+}
+
+:global([data-theme='dark']) .artwork {background-image: url('./express-night.webp');}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: clamp(36rem, 47vw, 45rem);
+  padding: 4rem 0 4.5rem;
+}
+
+.release {
+  display: inline-flex;
+  align-items: center;
+  gap: .6rem;
+  font-weight: 550;
+  font-size: .86rem;
+  color: var(--body);
+}
+
+.release span {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  font: .79rem/1.5 var(--ifm-font-family-monospace);
+  letter-spacing: -.025em;
+  background: var(--tint);
+  color: var(--green);
+  border: 1px solid color-mix(in srgb, var(--green) 18%, transparent);
+  border-radius: 2rem;
+  padding: .15rem .62rem;
+}
+
+.release span::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+}
+
+.release svg {width: 14px; height: 14px; margin-left: -.33rem;}
+.release:hover {color: var(--green);}
+.hero h1 {
+  margin: 1.45rem 0 1.35rem;
+  font-size: clamp(3.45rem, 6.05vw, 5.7rem);
+  line-height: 1.01;
+  font-weight: 720;
+  letter-spacing: -.069em;
+}
+
+.hero h1 em {font-style: normal; color: var(--green);}
+.hero p {
+  font-size: clamp(1.03rem, 1.43vw, 1.27rem);
+  max-width: min(38vw, 32rem);
+  letter-spacing: -.02em;
+  line-height: 1.55;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .8rem;
+  margin-top: 1.95rem;
+}
+
+.actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.15rem;
+  gap: .65rem;
+  padding: .65rem 1.32rem;
+  border-radius: .55rem;
+  font-size: .985rem;
+  letter-spacing: -.012em;
+  font-weight: 610;
+  transition: background-color .15s, border-color .15s;
+}
+
+.primary, .primary:hover {background: var(--green); color: var(--surface);}
+.primary:hover {background: color-mix(in srgb, var(--green) 85%, var(--ink));}
+.secondary {
+  color: var(--ink);
+  background: color-mix(in srgb, var(--surface) 44%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 24%, transparent);
+}
+.secondary:hover {color: var(--ink); border-color: var(--green); background: var(--surface);}
+
+.install {
+  margin-top: 1.4rem;
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  max-width: 41vw;
+  font: clamp(.78rem, .96vw, .86rem)/1.6 var(--ifm-font-family-monospace);
+  color: var(--body);
+}
+
+.install > span:first-child {color: var(--green); font-weight: bold; user-select: none;}
+.install code {
+  font: inherit;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  overflow-wrap: anywhere;
+}
+
+.install button {
+  border: 0;
+  background: none;
+  border-radius: .38rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  flex-shrink: 0;
+  color: inherit;
+  display: grid;
+  place-items: center;
+  margin-left: -.45rem;
+}
+
+.install button:hover {color: var(--green); background: var(--tint);}
+.install [role='status']:not(:empty) {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  border-radius: .4rem;
+  background: var(--ink);
+  color: var(--surface);
+  padding: .24rem .65rem;
+  font-size: .8rem;
+}
+
+.features {padding: 3.35rem 0; border-block: 1px solid var(--line);}
+.features .container {display: grid; grid-template-columns: repeat(3, 1fr);}
+
+.feature {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(.85rem, 1.45vw, 1.45rem);
+  color: var(--ink);
+  padding-inline: clamp(1.5rem, 3vw, 3.3rem);
+}
+
+.feature:first-child {padding-left: 0;}
+.feature:last-child {padding-right: 0;}
+.feature + .feature {border-left: 1px solid var(--line);}
+.feature > svg {width: clamp(2.7rem, 3.75vw, 3.6rem); height: auto; flex-shrink: 0; color: var(--green);}
+.feature h2 {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1.42rem;
+  line-height: 1.3;
+  letter-spacing: -.045em;
+  font-weight: 675;
+  margin: .06rem 0 .5rem;
+}
+
+.feature h2 svg, .example p svg {color: var(--green); transition: transform .18s;}
+.feature:hover h2 {color: var(--green);}
+.feature:hover h2 svg, .example a:hover svg {transform: translateX(3px);}
+.feature p {font-size: .995rem; line-height: 1.65; letter-spacing: -.012em; max-width: 32ch; text-wrap: pretty;}
+
+.tour {padding: clamp(4rem, 7.5vw, 7.25rem) 0; background: color-mix(in srgb, var(--surface) 65%, var(--paper));}
+.tour .container {display: grid; grid-template-columns: 36% 56%; justify-content: space-between; align-items: center;}
+.eyebrow {color: var(--green); font: .79rem var(--ifm-font-family-monospace); letter-spacing: .08em; text-transform: uppercase;}
+.lesson h2 {font-size: clamp(2rem, 3.3vw, 3rem); line-height: 1.1; letter-spacing: -.058em; font-weight: 685; margin-top: .8rem;}
+.steps {margin-top: 2.3rem;}
+.steps button {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+  width: 100%;
+  font-size: 1.07rem;
+  font-weight: 530;
+  letter-spacing: -.015em;
+  text-align: left;
+  padding: 1.1rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  color: var(--body);
+  background: transparent;
+}
+
+.steps button:first-child {border-top: 1px solid var(--line);}
+.steps button[aria-pressed='true'], .steps button:hover {color: var(--green);}
+.steps button[aria-pressed='true'] {font-weight: 670;}
+.steps button span {font: .85rem var(--ifm-font-family-monospace);}
+.steps button svg {margin-left: auto; opacity: 0;}
+.steps button[aria-pressed='true'] svg {opacity: 1;}
+.example {min-width: 0; --gogo-code: #092b28;}
+.example :global(.theme-code-block) {margin: 0; border: 1px solid #24453d; border-radius: .9rem; overflow: hidden; box-shadow: 0 14px 40px -22px #0b423d55;}
+.example :global(.theme-code-block) [class*='codeBlockTitle'] {background: #123b36; border-color: #30574f; color: #e7f4ef; font-family: var(--ifm-font-family-monospace);}
+.example :global(.theme-code-block) pre {min-height: 20.25rem; tab-size: 2;}
+.example :global(.theme-code-block) pre code {
+  width: 100%;
+  padding: 1.45rem;
+  line-height: 1.72;
+  font-size: .91rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.example p {font-size: .95rem; line-height: 1.6; margin-top: 1.35rem; min-height: 3.2em;}
+.example p a {display: inline-flex; align-items: center; gap: .35rem; font-weight: 600; white-space: nowrap;}
+.example p svg, .footer svg {width: .95em; height: .95em;}
+
+.footer {border-top: 1px solid var(--line); padding: 2rem 0; font-size: .88rem; color: var(--body);}
+.footer .container, .footer nav, .footer a {display: flex; align-items: center; gap: .3rem;}
+.footer .container {justify-content: space-between; gap: 1.5rem;}
+.footer nav {gap: 1.7rem; flex-wrap: wrap;}
+.footer a {color: var(--ink);}
+.footer a:hover {text-decoration: underline;}
+
+@media (min-width: 1921px) {
+  .artwork {right: calc((100% - 1920px) / 2); mask-image: linear-gradient(to right, transparent, #000 34%, #000 89%, transparent), linear-gradient(to bottom, transparent, #000 2.2%);}
+}
+
+@media (max-width: 1100px) {
+  :global(html):has(.home) {--content: 90vw;}
+  .hero p {max-width: 41vw;}
+  .intro {padding-block: 3.35rem;}
+  .feature {padding-inline: 1.55rem; gap: .85rem;}
+  .feature p {font-size: .94rem;}
+  .feature h2 {font-size: 1.26rem;}
+  .artwork {
+    width: 68%;
+    mask-image: linear-gradient(to right, transparent 12%, #000 34%), linear-gradient(to bottom, transparent, #000 2.2%);
+  }
+  .install {max-width: 37vw;}
+}
+
+@media (max-width: 880px) {
+  .intro {min-height: auto; padding: 3rem 0 4.5rem;}
+  .hero h1 {font-size: 6.3vw;}
+  .hero p {font-size: 1rem; max-width: 49vw;}
+  .artwork {width: 66%;}
+  .actions a {padding-inline: 1rem; font-size: .9rem; min-height: 2.9rem;}
+  .feature {display: block; padding-inline: 1.25rem;}
+  .feature h2 {margin-block: .65rem .4rem;}
+  .tour .container {grid-template-columns: 40% 54%;}
+  .lesson h2 {font-size: 2.25rem;}
+  .install {max-width: 41vw;}
+}
+
+@media (max-width: 720px) {
+  :global(html):has(.home) {--content: min(88vw, 34rem);}
+  :global(html):has(.home) :global(.navbar__inner) {max-width: 100%;}
+  .hero {display: flex; flex-direction: column;}
+  .artwork {
+    position: relative;
+    order: 1;
+    width: 100%;
+    max-height: none;
+    mask-image: linear-gradient(to bottom, transparent, #000 2.2%);
+  }
+  .intro {padding: 2.7rem 0 1rem;}
+  .hero h1 {font-size: clamp(2.65rem, 11.7vw, 4.55rem); margin: 1.3rem 0 1rem;}
+  .hero p {max-width: 31rem; font-size: clamp(1rem, 3.6vw, 1.12rem);}
+  .actions {gap: .65rem; margin-top: 1.45rem;}
+  .actions a {padding-inline: .95rem; font-size: .91rem;}
+  .install {font-size: .76rem; margin-top: 1rem; max-width: 100%;}
+  .install code {flex: 1;}
+  .features {padding: .5rem 0;}
+  .features .container, .tour .container {grid-template-columns: minmax(0, 1fr);}
+  .feature {display: flex; gap: 1.2rem; padding: 1.6rem 0;}
+  .feature + .feature {border-left: 0; border-top: 1px solid var(--line);}
+  .feature > svg {width: 3rem;}
+  .feature h2 {margin-top: 0;}
+  .feature p {max-width: none;}
+  .tour {padding: 3.6rem 0;}
+  .steps {margin-top: 1.65rem;}
+  .steps button {padding-block: .85rem;}
+  .steps button[aria-pressed='true'] svg {transform: rotate(90deg);}
+  .example {margin-top: 1.5rem;}
+  .example :global(.theme-code-block) pre {min-height: auto;}
+  .example :global(.theme-code-block) pre code {font-size: .8rem; padding: 1.1rem;}
+  .example :global(.theme-code-block) [class*='codeBlockTitle'] {font-size: .7rem; padding-left: .85rem;}
+  .footer .container {align-items: flex-start; flex-direction: column;}
+  .footer nav {gap: .7rem 1.2rem;}
+}
+
+@media (max-width: 379px) {
+  .actions a {font-size: .84rem; padding-inline: .7rem; gap: .42rem;}
+  .actions {gap: .5rem;}
+  .hero h1 {font-size: 11.3vw;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home * {transition: none !important;}
+}
