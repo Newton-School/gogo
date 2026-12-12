@@ -1,0 +1,89 @@
+---
+name: release
+description: Prepare, publish, resume or verify a Gogo release across six Go modules and GitHub CLI assets. Use for explicit Gogo release requests, including release readiness checks. Keep reviews read-only and publish only when requested.
+---
+
+# Release Gogo
+
+Read the root rules, especially 06, 07 and 15–19. Run from the repository root. Keep artifacts and download caches in a new temporary directory outside the checkout. Never use a client's checkout, configuration or database as a fixture.
+
+## 1. Establish scope and baseline
+
+- Distinguish a readiness report, preparation only and authorized publication. Stop at the requested boundary. For a review, skip mutations and report which publication gates remain. A push alone grants no release authority.
+- Check `git status --short --branch`, `git fetch origin --tags`, `git ls-remote --tags origin` and `gh release list`. For publication verify authenticated repository access, a clean current `master` and no unintegrated remote work. Never switch branches or discard unrelated changes.
+- Use the requested semantic version. If unspecified, infer the next version only when the release line and scope are unambiguous. Confirm an ambiguous target before writing version files. Never promote an alpha to stable implicitly. Compare tags, including prereleases, on the same implementation line. The older v0 stable line is a different implementation.
+- Record the previous root tag as `BASELINE_TAG`. Review its release notes, assets and full diff through the candidate, especially client defaults, exported symbols, generated projects, persisted data and upgrade order. Check each intended tag and the GitHub release for collisions before editing. Follow the recovery rules below for an existing publication.
+
+## 2. Prepare one version
+
+Use `VERSION` without the leading v and `TAG=v$VERSION`. All six modules share that version. Never include a subdirectory prefix in a Go requirement.
+
+1. Set `internal/version/version.go`. Align public, example and integration module requirements and `go.work` versioned replacements. Keep local replacements out of published manifests. Check CLI output and generated project pins.
+2. Search for the old version with `git grep -F`. Update current README files, guides, docs generator, website manifest and lockfile, site tests, examples and third-party notices. Review release-channel claims and compatibility guidance separately. Preserve historical notes and examples that describe old versions.
+3. Write `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
+4. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
+
+## 3. Verify the release candidate
+
+Use the repository toolchain and isolated dependencies. Require success for every applicable gate before publication. Investigate failures and skipped service tests.
+
+```sh
+make check-harness
+make check-compatibility BASELINE_TAG="$BASELINE_TAG"
+make vet build
+GOFLAGS=-count=1 make test
+go test -race -count=1 ./examples/showcase/...
+make test-integration
+make test-modules
+make docs-check
+npm --prefix docs audit
+make audit-dependencies
+go run ./cmd/gogo version
+```
+
+Use disposable PostgreSQL 16+ and Redis 7.2+ fixtures for integration and affected connector suites. Scope provider test settings to those commands. Verify docs and generated examples at the final revision. Check the old application and a fresh install, including independent service generation and Admin's embedded assets. Examine audit findings and migration or rollback requirements. Never weaken a check to force a release.
+
+## 4. Build and inspect the eight assets
+
+Set `OUT` to an empty absolute temporary directory. From clean `$SHA` build these six files with the pinned Go toolchain.
+
+```sh
+set -eu
+for os in darwin linux windows; do
+  for arch in amd64 arm64; do
+    file="gogo_${VERSION}_${os}_${arch}"
+    if [ "$os" = windows ]; then file="$file.exe"; fi
+    CGO_ENABLED=0 GOOS="$os" GOARCH="$arch" go build -trimpath -o "$OUT/$file" ./cmd/gogo
+    go version -m "$OUT/$file"
+  done
+done
+```
+
+Verify each target, clean source revision and dependencies. Run the host binary's `version` and `startproject` commands. Check the raw version and pins. Ensure binaries and generated files contain no contributor instructions or local paths.
+
+Build `licenses.txt` following the preceding asset's format. Include the tag, source revision, toolchain, Gogo license, Go license and actual bundled third-party versions, licenses and patent grants. Determine dependencies from the new binaries and module sources. In `$OUT` run `shasum -a 256 gogo_* licenses.txt > checksums.txt` and `shasum -a 256 -c checksums.txt`. Verify exactly six binaries, licenses and checksums.
+
+## 5. Publish only on explicit release authority
+
+Recheck `origin/master`, clean status and `HEAD` against the validated SHA. For a fresh release use Bash and create annotated tags at that one commit. Push only the named refs, atomically.
+
+```bash
+set -eu
+refs=()
+for prefix in '' admin/ async/ async/redis/ connectors/postgres/ connectors/redis/; do
+  tag="$prefix$TAG"
+  git tag -a "$tag" "$SHA" -m "Release Gogo $tag"
+  refs+=("refs/tags/$tag")
+done
+git push --atomic origin "$SHA:refs/heads/master" "${refs[@]}"
+```
+
+Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verify-tag --title "Gogo $TAG" --notes-file "releases/$TAG.md" "$OUT"/gogo_* "$OUT/licenses.txt" "$OUT/checksums.txt"` with `--prerelease --latest=false` for prereleases or `--latest` for a new current stable version. Publish only the root GitHub release. Hosting and client deployments are separate operations.
+
+## 6. Verify delivery and recover safely
+
+- Compare `gh release view` with the intended channel, notes and eight filenames. Download the published files into another empty directory. Compare the local and published manifests, verify all seven hashes and run the downloaded host CLI.
+- With `GOWORK=off`, an empty module cache and a temporary `GOBIN`, download each public module via `go mod download -json MODULE@$TAG`. Inspect versions, checksums, ZIP contents and revision when available. Verify required Admin assets and exclusion of contributor files. Install `github.com/Newton-School/gogo/cmd/gogo@$TAG`, run `gogo version` and test a new project, app and service against published dependencies with no local replacements.
+- For proxy lag, retry with bounded delays. Report direct availability separately from proxy availability. Never disable checksum verification, move a tag, overwrite a published asset or reuse a version for changed source.
+- On resumption compare local and remote tag targets, release state and hashes first. Reuse verified matches. Complete only missing authorized steps at the same SHA. Stop on a conflicting tag or asset and report what needs a new version. Never rerun the fresh tag loop blindly.
+- Report version, SHA, six tag targets, test and audit results, GitHub link, assets and clean install outcome. Separate completed stages from any pending verification.

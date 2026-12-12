@@ -1,0 +1,6 @@
+# Contributor instructions and automation stay out of source archives.
+/.agents export-ignore
+/.claude export-ignore
+/AGENTS.md export-ignore
+/CLAUDE.md export-ignore
+/.github export-ignore

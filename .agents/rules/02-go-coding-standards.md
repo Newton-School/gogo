@@ -15,7 +15,7 @@ Read the neighboring function, its receiver type and callers. Check whether the 
 
 ## Example
 
-`core/orm/query.go` returns a derived query. A simple `q.fields = append(q.fields, name)` on a value copy can overwrite another query's backing array. Follow the existing `q.clone()` pattern before modifying the selection.
+`core/orm/query.go` returns a derived query. Appending to `q.selectAST.Fields` on a value copy can overwrite another query's backing array. Follow the existing `q.clone()` pattern before modifying the selection.
 
 ## Verify
 
