@@ -220,7 +220,8 @@ def compile_tree(tree, pages):
         if category in categories:
             raise ValueError("Duplicate category: " + category)
         categories.add(category)
-        result = {"type": "category", "label": item["label"], "collapsed": False,
+        result = {"type": "category", "label": item["label"], "collapsed": category != "start",
+                  "className": "group-" + category,
                   "items": [convert(child) for child in item["items"]]}
         if item.get("description"):
             result["description"] = item["description"]

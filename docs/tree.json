@@ -3,7 +3,7 @@
     "index",
     {
       "id": "start",
-      "label": "Start",
+      "label": "Getting started",
       "items": [
         "installation",
         "quickstart",
@@ -116,7 +116,7 @@
     },
     {
       "id": "catalogs",
-      "label": "Catalogs",
+      "label": "Reference",
       "items": [
         "features",
         "packages",

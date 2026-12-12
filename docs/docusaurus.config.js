@@ -46,7 +46,7 @@ module.exports = {
     docs: {sidebar: {autoCollapseCategories: true, hideable: true}},
     tableOfContents: {minHeadingLevel: 2, maxHeadingLevel: 3},
     navbar: {
-      title: 'gogo',
+      title: 'Gogo',
       logo: {alt: '', src: 'img/gogo.svg'},
       items: [
         {type: 'docSidebar', sidebarId: 'docsSidebar', label: 'Docs', position: 'left'},
@@ -56,8 +56,8 @@ module.exports = {
     },
     footer: {
       style: 'light',
-      copyright: 'Gogo · MIT licensed · Alpha documentation. Read the compatibility notes before deploying.',
+      copyright: 'Gogo · MIT license',
     },
-    prism: {theme: themes.github, darkTheme: themes.dracula, additionalLanguages: ['go', 'bash', 'sql', 'diff', 'docker', 'toml']},
+    prism: {theme: themes.vsDark, darkTheme: themes.vsDark, additionalLanguages: ['go', 'bash', 'sql', 'diff', 'docker', 'toml']},
   },
 };

@@ -2,7 +2,7 @@
   "project-services": "Services",
   "async-dashboard": "Dashboard",
   "index": "Introduction", "installation": "Installation", "quickstart": "Quickstart",
-  "running": "Running", "tutorial-api": "API tutorial", "docker": "Docker", "showcase": "Example",
+  "running": "Run and build", "tutorial-api": "Build an API", "docker": "Docker", "showcase": "Showcase",
   "structure": "Projects", "configuration": "Configuration", "settings": "Environment variables", "commands": "Commands", "runscript": "Runscript",
   "models": "Schemas", "model-fields": "Fields", "relations": "Relations", "queries": "Queries", "transactions": "Transactions",
   "migrations": "Migrations", "fixtures": "Fixtures", "routing": "Routing", "views": "Views", "pagination": "Pagination",

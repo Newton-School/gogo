@@ -1,67 +1,4 @@
-/* Shared documentation theme: native Docusaurus navigation and components. */
-:root {
-  --ifm-color-primary: #087f76;
-  --ifm-color-primary-dark: #07726a;
-  --ifm-color-primary-darker: #076c64;
-  --ifm-color-primary-darkest: #065953;
-  --ifm-color-primary-light: #098c82;
-  --ifm-color-primary-lighter: #099288;
-  --ifm-color-primary-lightest: #0aa599;
-  --ifm-font-family-base: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --ifm-font-family-monospace: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
-  --ifm-code-font-size: 87%;
-  --ifm-font-size-base: 16px;
-  --ifm-line-height-base: 1.75;
-  --ifm-heading-line-height: 1.25;
-  --ifm-heading-color: #162d35;
-  --ifm-navbar-shadow: none;
-  --ifm-global-radius: 8px;
-  --doc-sidebar-width: 280px;
-  --gogo-border: #dfe8e9;
-  --gogo-muted: #52646b;
-  --gogo-soft: #f5f9f8;
-}
-[data-theme='dark'] {
-  --ifm-color-primary: #65d6c8;
-  --ifm-color-primary-dark: #48cebd;
-  --ifm-color-primary-darker: #3ac9b8;
-  --ifm-color-primary-darkest: #2cab9c;
-  --ifm-color-primary-light: #82ded3;
-  --ifm-color-primary-lighter: #90e3d9;
-  --ifm-color-primary-lightest: #bceee9;
-  --ifm-background-color: #131c21;
-  --ifm-background-surface-color: #19252b;
-  --ifm-heading-color: #edf5f5;
-  --gogo-border: #31424a;
-  --gogo-muted: #adbec5;
-  --gogo-soft: #19252b;
-}
-.navbar {border-bottom: 1px solid var(--gogo-border);}
-.navbar__brand {font-size: 1.4rem; letter-spacing: -.05em; margin-right: 2rem;}
-.navbar__logo {height: 28px;}
-.release-link {font: .75rem var(--ifm-font-family-monospace); color: var(--gogo-muted);}
-.menu {font-size: .88rem; padding: 1.2rem .7rem !important;}
-.menu__link {line-height: 1.45; padding-top: .5rem; padding-bottom: .5rem;}
-.menu__list .menu__list {border-left: 1px solid var(--gogo-border); margin-left: .8rem; padding-left: .55rem;}
-.theme-doc-markdown {max-width: 850px;}
-.theme-doc-markdown h1 {font-size: 2.4rem; letter-spacing: -.035em;}
-.theme-doc-markdown h2 {font-size: 1.55rem; margin-top: 2.5rem;}
-.theme-doc-markdown h3 {font-size: 1.15rem;}
-.theme-doc-markdown > p:first-of-type {font-size: 1.05rem; color: var(--gogo-muted);}
-.theme-doc-markdown table {font-size: .88rem; line-height: 1.6; max-width: 100%;}
-.theme-doc-markdown th {text-align: left;}
-.theme-doc-markdown blockquote {background: var(--gogo-soft); padding: 1rem 1.2rem; font-size: .94rem;}
-.theme-doc-markdown code {overflow-wrap: anywhere;}
-.theme-doc-markdown pre code {overflow-wrap: normal;}
-.table-of-contents {font-size: .79rem; line-height: 1.65;}
-.theme-doc-card-container {box-shadow: none !important; border-color: var(--gogo-border) !important; height: 100%;}
-.theme-doc-card-container .text--truncate {white-space: normal; overflow: visible; text-overflow: unset; overflow-wrap: anywhere;}
-.theme-doc-card-description {color: var(--gogo-muted); font-size: .88rem; line-height: 1.65;}
-.theme-doc-card-heading {font-size: 1.1rem;}
-.footer {border-top: 1px solid var(--gogo-border); font-size: .8rem; color: var(--gogo-muted);}
-.theme-doc-markdown details {background: var(--gogo-soft); border: 1px solid var(--gogo-border); padding: .8rem 1rem; margin: .8rem 0;}
-.theme-doc-markdown summary {font-weight: 600; cursor: pointer; color: var(--ifm-heading-color);}
-.theme-doc-markdown details[open] > summary {margin-bottom: 1rem;}
+@import './reading.css';
 
 /* API references: scannable symbols, not a continuous dump of declarations. */
 .reference-index > ul {
@@ -128,4 +65,3 @@
   .reference-entry {padding: 1rem;}
   .reference-call {grid-template-columns: 1fr;}
 }
-@media (max-width: 600px) {.theme-doc-markdown h1 {font-size: 2rem;}}
