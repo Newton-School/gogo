@@ -8,6 +8,7 @@ const read = name => fs.readFileSync(path.join(root, name), 'utf8');
 const coverage = JSON.parse(read('.generated/coverage.json'));
 const sidebars = JSON.parse(read('.generated/sidebars.json'));
 const routes = JSON.parse(read('.generated/routes.json'));
+const base = process.env.DOCS_TARGET === 'github-pages' ? '/gogo/' : '/';
 
 test('the image guard still rejects Markdown images after dependency upgrades', () => {
   const transform = require('../tools/remark-image-policy.cjs')();
@@ -38,8 +39,9 @@ test('guides lead to their technical examples and package references', () => {
   const queries = read('build/docs/queries/index.html');
   assert.match(queries, /Querying and saving/);
   assert.match(queries, /class="related-guides"/);
-  assert.match(queries, /href="\/docs\/detail-core-orm-window\/?"/);
-  assert.match(queries, /href="\/docs\/api-core-orm\/?"/);
+  for (const page of ['detail-core-orm-window', 'api-core-orm']) {
+    assert.ok(queries.includes(`href="${base}docs/${page}"`) || queries.includes(`href="${base}docs/${page}/"`));
+  }
   assert.match(read('build/docs/detail-core-orm-window/index.html'), /Back to Querying and saving/);
   assert.match(read('build/docs/admin-wiring/index.html'), /Set up Admin/);
   assert.match(read('build/docs/async-wiring/index.html'), /Set up a Redis worker/);
@@ -120,7 +122,7 @@ test('all documents are leaf nodes exactly once in the correct feature hierarchy
 });
 
 test('the home URL opens technical documentation instead of a marketing page', () => {
-  assert.match(read('build/index.html'), /\/docs\/index\//);
+  assert.ok(read('build/index.html').includes(`href="${base}docs/index/"`));
   const html = read('build/docs/index/index.html');
   assert.match(html, /theme-doc-sidebar/);
   assert.match(html, /\/docs\/quickstart\//);
@@ -128,6 +130,22 @@ test('the home URL opens technical documentation instead of a marketing page', (
   if (coverage.version.includes('-')) assert.match(html, /preview|prerelease/i);
   else assert.doesNotMatch(html, /not a stable 1\.0/);
   assert.doesNotMatch(html, /From your first route/);
+});
+
+test('deployment identifies the source and keeps links inside the site base', () => {
+  const {version, sourceRevision} = coverage;
+  assert.deepEqual(JSON.parse(read('build/version.json')), {version, sourceRevision});
+  const install = read('build/getting-started/installation/index.html');
+  assert.ok(install.includes(`content="0;url=${base}docs/installation/"`));
+  const origin = base === '/' ? 'http://localhost:3000' : 'https://newton-school.github.io';
+  const intro = read('build/docs/index/index.html');
+  assert.ok(intro.includes(`href="${origin}${base}docs/index/"`));
+  for (const id of Object.keys(routes)) {
+    const html = read(`build/docs/${id}/index.html`);
+    for (const [, url] of html.matchAll(/\s(?:src|href)="(\/[^"]*)"/g)) {
+      assert.ok(url.startsWith(base), `${id} links outside ${base} to ${url}`);
+    }
+  }
 });
 
 test('website and installation commands match the Go release', () => {

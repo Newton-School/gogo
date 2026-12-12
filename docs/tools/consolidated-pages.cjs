@@ -1,6 +1,28 @@
 const fs = require('node:fs/promises');
 const path = require('node:path');
 
+// Published paths from the previous GitHub Pages site.
+const previousGuides = {
+  'getting-started/installation': 'installation',
+  'getting-started/create-project': 'quickstart',
+  'framework/features': 'features',
+  'framework/package-index': 'packages',
+  'framework/contrib-cross-cutting': 'contrib',
+  'framework/project-layout': 'structure',
+  'framework/settings': 'configuration',
+  'data/models-fields': 'models',
+  'data/orm-queries': 'queries',
+  'data/migrations': 'migrations',
+  'web/http': 'routing',
+  'web/admin': 'admin-wiring',
+  'web/api': 'api',
+  'web/auth': 'auth',
+  'web/forms-templates-static': 'forms',
+  'background/queues-workers': 'async-wiring',
+  'operations/testing-cli': 'testing',
+  'operations/deployment': 'deployment',
+};
+
 // Old document URLs remain entry points, not extra articles or search results.
 module.exports = function consolidatedPages(context) {
   return {
@@ -9,6 +31,20 @@ module.exports = function consolidatedPages(context) {
       return [path.join(context.siteDir, 'src', 'feature-links.js')];
     },
     async postBuild({outDir, baseUrl}) {
+      const coverage = await fs.readFile(path.join(context.siteDir, '.generated', 'coverage.json'), 'utf8');
+      const {version, sourceRevision} = JSON.parse(coverage);
+      await fs.writeFile(path.join(outDir, 'version.json'), JSON.stringify({version, sourceRevision}) + '\n');
+      for (const [source, page] of Object.entries(previousGuides)) {
+        await fs.access(path.join(outDir, 'docs', page, 'index.html'));
+        const output = path.join(outDir, source);
+        const target = `${baseUrl}docs/${page}/`;
+        await fs.mkdir(output, {recursive: true});
+        await fs.writeFile(path.join(output, 'index.html'), `<!doctype html><html lang="en">
+<head><meta charset="utf-8"><title>Documentation moved</title>
+<meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=${target}">
+<link rel="canonical" href="${target}"></head>
+<body><a href="${target}">Continue to the Gogo documentation</a></body></html>`);
+      }
       const fonts = path.join(outDir, 'assets', 'fonts');
       await fs.mkdir(fonts, {recursive: true});
       for (const dependency of ['@fontsource-variable/inter', '@fontsource/ibm-plex-mono']) {

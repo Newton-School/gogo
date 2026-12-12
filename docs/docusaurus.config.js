@@ -1,12 +1,12 @@
 const {themes} = require('prism-react-renderer');
+const pages = process.env.DOCS_TARGET === 'github-pages';
 
 /** @type {import('@docusaurus/types').Config} */
 module.exports = {
   title: 'Gogo',
   tagline: 'A structured Go backend, from your first app to background workers.',
-  // Local preview is the default. Set these two values when choosing a public host.
-  url: 'http://localhost:3000',
-  baseUrl: '/',
+  url: pages ? 'https://newton-school.github.io' : 'http://localhost:3000',
+  baseUrl: pages ? '/gogo/' : '/',
   trailingSlash: true,
   favicon: 'img/gogo.svg',
   plugins: [require.resolve('./tools/consolidated-pages.cjs')],
