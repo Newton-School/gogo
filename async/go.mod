@@ -3,7 +3,7 @@ module github.com/Newton-School/gogo/async
 go 1.26.12
 
 require (
-	github.com/Newton-School/gogo v1.0.0-alpha.4
+	github.com/Newton-School/gogo v1.0.0
 	golang.org/x/sys v0.47.0
 )
 

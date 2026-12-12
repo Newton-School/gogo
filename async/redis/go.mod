@@ -3,9 +3,9 @@ module github.com/Newton-School/gogo/async/redis
 go 1.26.12
 
 require (
-	github.com/Newton-School/gogo v1.0.0-alpha.4
-	github.com/Newton-School/gogo/async v1.0.0-alpha.4
-	github.com/Newton-School/gogo/connectors/redis v1.0.0-alpha.4
+	github.com/Newton-School/gogo v1.0.0
+	github.com/Newton-School/gogo/async v1.0.0
+	github.com/Newton-School/gogo/connectors/redis v1.0.0
 	github.com/redis/go-redis/v9 v9.22.0
 )
 
