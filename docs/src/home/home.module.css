@@ -1,7 +1,8 @@
-/* Scope the warmer palette to the product home, including its shared navbar. */
+/* Scope the product palette to the homepage and its shared navbar. */
 :global(html):has(.home) {
-  --paper: #fcf4e5;
-  --surface: #fffef9;
+  --paper: #f7fbf8;
+  --surface: #fff;
+  --glow: #c0f0dc;
   --ink: #102f2a;
   --body: #415951;
   --green: #00745a;
@@ -14,6 +15,7 @@
 :global(html[data-theme='dark']):has(.home) {
   --paper: #001d20;
   --surface: #082729;
+  --glow: #075b48;
   --ink: #fff9ed;
   --body: #b7d1cb;
   --green: #68e0b7;
@@ -68,22 +70,44 @@
   overflow: hidden;
 }
 
-/* Let the landscape bleed to the right and settle on the bottom edge. */
+/* Keep the logo, contact shadow and circuit traces on the same scale. */
 .artwork {
   position: absolute;
   z-index: -1;
-  right: 0;
-  bottom: 0;
-  width: min(65.5%, 67rem);
-  aspect-ratio: 3 / 2;
-  max-height: 96%;
-  background: url('./express-day.webp') no-repeat right bottom / 100% 100%;
-  mask-image: linear-gradient(to right, transparent, #0002 10%, #000 34%),
-              linear-gradient(to bottom, transparent, #000 2.2%);
+  left: calc(50% + var(--content) * .265);
+  top: 49%;
+  transform: translate(-50%, -50%);
+  width: min(40vw, 36rem);
+  pointer-events: none;
+}
+
+.artwork img {display: block; width: 100%; height: auto;}
+
+.artwork::before, .artwork::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+}
+
+.artwork::before {
+  inset: -25% -50%;
+  background: url('./circuit-board.svg') center / contain no-repeat,
+              radial-gradient(ellipse closest-side, var(--glow), transparent);
+  /* Fade the traces before they reach the headline or install command. */
+  mask-image: radial-gradient(ellipse 55% 69%, #000 44%, transparent 91%),
+              linear-gradient(var(--fade, to right), transparent 21%, #000 33%);
   mask-composite: intersect;
 }
 
-:global([data-theme='dark']) .artwork {background-image: url('./express-night.webp');}
+.artwork::after {
+  inset: 67% 13% 4%;
+  background: #002e26;
+  border-radius: 50%;
+  filter: blur(2rem);
+  opacity: .34;
+}
+
+:global([data-theme='dark']) .artwork::after {background: #000; opacity: .7;}
 
 .intro {
   display: flex;
@@ -300,10 +324,6 @@
 .footer a {color: var(--ink);}
 .footer a:hover {text-decoration: underline;}
 
-@media (min-width: 1921px) {
-  .artwork {right: calc((100% - 1920px) / 2); mask-image: linear-gradient(to right, transparent, #000 34%, #000 89%, transparent), linear-gradient(to bottom, transparent, #000 2.2%);}
-}
-
 @media (max-width: 1100px) {
   :global(html):has(.home) {--content: 90vw;}
   .hero p {max-width: 41vw;}
@@ -311,10 +331,7 @@
   .feature {padding-inline: 1.55rem; gap: .85rem;}
   .feature p {font-size: .94rem;}
   .feature h2 {font-size: 1.26rem;}
-  .artwork {
-    width: 68%;
-    mask-image: linear-gradient(to right, transparent 12%, #000 34%), linear-gradient(to bottom, transparent, #000 2.2%);
-  }
+  .artwork {width: 43vw;}
   .install {max-width: 37vw;}
 }
 
@@ -322,7 +339,7 @@
   .intro {min-height: auto; padding: 3rem 0 4.5rem;}
   .hero h1 {font-size: 6.3vw;}
   .hero p {font-size: 1rem; max-width: 49vw;}
-  .artwork {width: 66%;}
+  .artwork {left: 76%; width: 41vw;}
   .actions a {padding-inline: 1rem; font-size: .9rem; min-height: 2.9rem;}
   .feature {display: block; padding-inline: 1.25rem;}
   .feature h2 {margin-block: .65rem .4rem;}
@@ -336,11 +353,14 @@
   :global(html):has(.home) :global(.navbar__inner) {max-width: 100%;}
   .hero {display: flex; flex-direction: column;}
   .artwork {
+    --fade: to bottom;
     position: relative;
     order: 1;
-    width: 100%;
-    max-height: none;
-    mask-image: linear-gradient(to bottom, transparent, #000 2.2%);
+    left: auto;
+    top: auto;
+    transform: none;
+    width: min(76vw, 22rem);
+    margin: 1rem auto 2.5rem;
   }
   .intro {padding: 2.7rem 0 1rem;}
   .hero h1 {font-size: clamp(2.65rem, 11.7vw, 4.55rem); margin: 1.3rem 0 1rem;}

@@ -5,6 +5,7 @@ import CodeBlock from '@theme/CodeBlock';
 import editions from '@site/.generated/editions.json';
 import examples from '@site/.generated/storefront.json';
 import {Arrow, CopyIcon, GitHub, ModuleIcon} from '../home/Icons';
+import stack from '../home/gogo-stack.webp';
 import styles from '../home/home.module.css';
 
 const repository = 'https://github.com/Newton-School/gogo';
@@ -49,7 +50,9 @@ function InstallCommand() {
 function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="gogo-title">
-      <div className={styles.artwork} aria-hidden="true" />
+      <div className={styles.artwork} aria-hidden="true">
+        <img src={stack} alt="" width="1254" height="1254" fetchPriority="high" />
+      </div>
       <div className={styles.container}>
         <div className={styles.intro}>
           <a className={styles.release} href={repository + '/releases/tag/' + version}>

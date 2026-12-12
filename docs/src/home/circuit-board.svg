@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 900" fill="none">
+  <defs>
+    <pattern id="grid" width="80" height="40" patternUnits="userSpaceOnUse" x="20">
+      <path d="M0 0 80 40M80 0 0 40" stroke="#389b82" stroke-opacity=".17" stroke-width=".8"/>
+      <circle cx="40" cy="20" r="1.6" fill="#389b82" opacity=".38"/>
+    </pattern>
+    <g id="port">
+      <ellipse rx="9" ry="5" fill="#baf4db" stroke="#319779" stroke-width="1.6"/>
+      <ellipse rx="4" ry="2.25" fill="#157c65"/>
+    </g>
+  </defs>
+  <path fill="url(#grid)" d="M0 0h1200v900H0z"/>
+  <g stroke="#219877" stroke-width="1.6" stroke-linejoin="round" opacity=".7">
+    <!-- The two outlines follow the footprint of the stack. -->
+    <path d="m346 607 227-113q27-14 54 0l227 113q26 13 0 26L627 746q-27 14-54 0L346 633q-26-13 0-26Z"/>
+    <path d="m316 602 248-124q36-18 72 0l248 124q36 18 0 36L636 762q-36 18-72 0L316 638q-36-18 0-36Z" stroke-dasharray="5 6" opacity=".6"/>
+    <path d="m500 500-160-80v-80l-120-60m280 240-200-100v-40L60 260M440 550l-100-50h-80l-80-40"/>
+    <path d="m740 530 120-60v-50l200-100m-320 230 160-80v-30l280-140M800 560l80-40h120l100-50"/>
+    <path d="m380 640-120 60h-80l-120 60m360-100-120 60v50l-100 50M780 660l120 60h80l120 60M820 640l80 40h160"/>
+    <path d="m420 360-80-40v-40L180 200M780 360l80-40v-80l120-60M500 260l-140-70M700 260l80-40v-60"/>
+  </g>
+  <use href="#port" x="220" y="280"/>
+  <use href="#port" x="180" y="460"/>
+  <use href="#port" x="360" y="190"/>
+  <use href="#port" x="780" y="160"/>
+  <use href="#port" x="1060" y="320"/>
+  <use href="#port" x="1000" y="520"/>
+  <use href="#port" x="900" y="720"/>
+  <use href="#port" x="300" y="720"/>
+</svg>

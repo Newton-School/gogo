@@ -101,7 +101,7 @@ To add template syntax, include the expression, explanation and expected rendere
 
 The site serves Inter and IBM Plex Mono locally. The production build copies their licenses from the pinned Fontsource packages into `assets/fonts/`. Typography and navigation assets belong to the documentation site only.
 
-The homepage uses local day and night illustrations in `src/home/`. Its install command and release link follow the main edition selected by `publication.json`. The three code examples come from the same files as the storefront guides in `snippets/catalog/` and `snippets/storefront/`. Edit those sources and regenerate the site to update both views.
+The homepage uses a transparent illustration and a circuit pattern in `src/home/` for both themes. Its install command and release link follow the main edition selected by `publication.json`. The three code examples come from the same files as the storefront guides in `snippets/catalog/` and `snippets/storefront/`. Edit those sources and regenerate the site to update both views.
 
 ## Verify before committing
 
