@@ -153,29 +153,41 @@ func rejectContributorPaths(t *testing.T, path string) {
 	}
 }
 
+func buildCLI(t *testing.T, root string) string {
+	t.Helper()
+	binary := filepath.Join(t.TempDir(), "gogo")
+	// Build exactly the root module, independently of example and service manifests.
+	t.Setenv("GOWORK", "off")
+	command(t, root, "go", "build", "-trimpath", "-o", binary, "./cmd/gogo")
+	return binary
+}
+
+func generateApplication(t *testing.T, binary, root string) string {
+	t.Helper()
+	t.Setenv("GOWORK", "off")
+	tmp := t.TempDir()
+	project := filepath.Join(tmp, "consumer")
+	command(t, tmp, binary, "startproject", project, "--module", "example.com/consumer")
+	useLocalModules(t, project, root, "", "connectors/postgres")
+	command(t, project, "go", "mod", "tidy")
+	command(t, project, "go", "run", "manage.go", "startapp", "catalog")
+	command(t, project, "go", "run", "manage.go", "startservice", "sessions")
+	return project
+}
+
 func TestGeneratedProject(t *testing.T) {
 	root, err := filepath.Abs("..")
 	if err != nil {
 		t.Fatal(err)
 	}
-	tmp := t.TempDir()
-	binary := filepath.Join(tmp, "gogo")
-	t.Setenv("GOWORK", filepath.Join(root, "go.work"))
-	command(t, root, "go", "build", "-trimpath", "-o", binary, "./cmd/gogo")
+	binary := buildCLI(t, root)
 	executable := read(t, binary)
 	for _, path := range []string{"AGENTS.md", "skills/release/SKILL.md"} {
 		if bytes.Contains(executable, read(t, path)) {
 			t.Errorf("CLI includes %s", path)
 		}
 	}
-	t.Setenv("GOWORK", "off")
-	project := filepath.Join(tmp, "consumer")
-	command(t, tmp, binary, "startproject", project, "--module", "example.com/consumer")
-	command(t, project, "go", "mod", "edit", "-replace="+framework+"="+root,
-		"-replace="+framework+"/connectors/postgres="+filepath.Join(root, "connectors/postgres"))
-	command(t, project, "go", "mod", "tidy")
-	command(t, project, "go", "run", "manage.go", "startapp", "catalog")
-	command(t, project, "go", "run", "manage.go", "startservice", "sessions")
+	project := generateApplication(t, binary, root)
 	if err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
 		if err == nil {
 			rejectContributorPaths(t, path)

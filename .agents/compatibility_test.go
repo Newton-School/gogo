@@ -83,14 +83,30 @@ func TestCompatibility(t *testing.T) {
 		// the dependency selection in this temporary module may change.
 		t.Setenv("GOWORK", "off")
 		app := filepath.Join(previous, "examples", "showcase")
-		args := []string{"mod", "edit"}
-		for _, dir := range modules {
-			path := strings.TrimSuffix(framework+"/"+dir, "/")
-			args = append(args, "-replace="+path+"="+filepath.Join(root, dir))
-		}
-		command(t, app, "go", args...)
+		useLocalModules(t, app, root, modules...)
 		command(t, app, "go", "test", "-mod=mod", "-count=1", "./...")
 	})
+
+	t.Run("generated_application", func(t *testing.T) {
+		// Generate with the old CLI and the old management commands. Upgrade
+		// just the module references and check the original descriptors.
+		binary := buildCLI(t, previous)
+		app := generateApplication(t, binary, previous)
+		useLocalModules(t, app, root, "", "connectors/postgres")
+		command(t, app, "go", "test", "-mod=mod", "-count=1", "./...")
+		command(t, app, "go", "run", "manage.go", "generate", "--check")
+		command(t, app, "go", "run", "./services/sessions", "check")
+	})
+}
+
+func useLocalModules(t *testing.T, app, root string, dirs ...string) {
+	t.Helper()
+	args := []string{"mod", "edit"}
+	for _, dir := range dirs {
+		path := strings.TrimSuffix(framework+"/"+dir, "/")
+		args = append(args, "-replace="+path+"="+filepath.Join(root, dir))
+	}
+	command(t, app, "go", args...)
 }
 
 func publicPackages(t *testing.T, root string) map[string]*types.Package {
