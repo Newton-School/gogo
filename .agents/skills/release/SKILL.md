@@ -89,6 +89,11 @@ for prefix in '' admin/ async/ async/redis/ connectors/postgres/ connectors/redi
   git tag -a "$tag" "$SHA" -m "Release Gogo $tag"
   refs+=("refs/tags/$tag")
 done
+```
+
+Before pushing, inspect `go version -m` for each binary. Go may have embedded a development pseudo-version before the tags existed. If so, rebuild all six from the same clean commit with the local tags present. Require the main module to report `$TAG`, `vcs.revision=$SHA` and `vcs.modified=false`. Recheck the host CLI and generated pins. Regenerate the checksum manifest and verify every entry against the final files before pushing.
+
+```bash
 git push --atomic origin "$SHA:refs/heads/master" "${refs[@]}"
 ```
 
