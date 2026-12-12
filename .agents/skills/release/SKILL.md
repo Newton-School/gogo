@@ -1,6 +1,6 @@
 ---
 name: release
-description: Prepare, publish, resume or verify a Gogo release across six Go modules and GitHub CLI assets. Use for explicit Gogo release requests, including release readiness checks. Keep reviews read-only and publish only when requested.
+description: Prepare, publish, resume or verify a Gogo release across six Go modules, GitHub CLI assets and GitHub Pages documentation. Use for explicit Gogo release requests, including release readiness checks. Keep reviews read-only and publish only when requested.
 ---
 
 # Release Gogo
@@ -20,7 +20,7 @@ Read the root rules, especially 06, 07 and 15–19. Run from the repository root
 Use `VERSION` without the leading v and `TAG=v$VERSION`. All six modules share that version. Never include a subdirectory prefix in a Go requirement.
 
 1. Set `internal/version/version.go`. Align public, example and integration module requirements and `go.work` versioned replacements. Keep local replacements out of published manifests. Check CLI output and generated project pins.
-2. Search for the old version with `git grep -F`. Update current README files, guides, docs generator, website manifest and lockfile, site tests, examples and third-party notices. Review release-channel claims and compatibility guidance separately. Preserve historical notes and examples that describe old versions.
+2. Search for the previous version with `git grep -F`. Update current README files, guides, installation commands for each module, examples and third-party notices. Review the introduction, troubleshooting and compatibility guidance for channel changes, especially when leaving preview. Preserve historical notes and migration examples. The docs generator reads `internal/version.Module`. If the website version differs, run `npm --prefix docs version "$VERSION" --no-git-tag-version --ignore-scripts` and review both package files.
 3. Add the changelog entry in `releases/$TAG.md` covering verified changes since the baseline, installation and upgrade commands, supported platforms, compatibility, required data or configuration steps and known limits. Use this file verbatim for GitHub. Keep it free of local paths and private decisions.
 4. Review the scoped diff and commit verified changes in small checkpoints. Recheck the final clean commit, recording `SHA=$(git rev-parse HEAD)`. Any change to that commit invalidates the previous artifact verification.
 
@@ -36,7 +36,9 @@ GOFLAGS=-count=1 make test
 go test -race -count=1 ./examples/showcase/...
 make test-integration
 make test-modules
-make docs-check
+DOCS_TARGET=github-pages make docs-check
+jq -e --arg tag "$TAG" --arg sha "$SHA" \
+  '.version == $tag and .sourceRevision == $sha' docs/build/version.json
 npm --prefix docs audit
 make audit-dependencies
 go run ./cmd/gogo version
@@ -79,7 +81,9 @@ done
 git push --atomic origin "$SHA:refs/heads/master" "${refs[@]}"
 ```
 
-Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verify-tag --title "Gogo $TAG" --notes-file "releases/$TAG.md" "$OUT"/gogo_* "$OUT/licenses.txt" "$OUT/checksums.txt"` with `--prerelease --latest=false` for prereleases or `--latest` for a new current stable version. Publish only the root GitHub release. Hosting and client deployments are separate operations.
+Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verify-tag --title "Gogo $TAG" --notes-file "releases/$TAG.md" "$OUT"/gogo_* "$OUT/licenses.txt" "$OUT/checksums.txt"` with `--prerelease --latest=false` for prereleases or `--latest` for a new current stable version. Publish only the root GitHub release.
+
+Publishing that release automatically starts **Publish Docs** for both stable releases and prereleases. The release event queues a run on `master` for the GitHub Pages environment. That run builds the tagged commit. Do not start a second publication or deploy client applications.
 
 ## 6. Verify delivery and recover safely
 
@@ -87,4 +91,26 @@ Verify all six remote tags peel to `$SHA`. Use `gh release create "$TAG" --verif
 - With `GOWORK=off`, an empty module cache and a temporary `GOBIN`, download each public module via `go mod download -json MODULE@$TAG`. Inspect versions, checksums, ZIP contents and revision when available. Verify required Admin assets and exclusion of contributor files. Install `github.com/Newton-School/gogo/cmd/gogo@$TAG`, run `gogo version` and test a new project, app and service against published dependencies with no local replacements.
 - For proxy lag, retry with bounded delays. Report direct availability separately from proxy availability. Never disable checksum verification, move a tag, overwrite a published asset or reuse a version for changed source.
 - On resumption compare local and remote tag targets, release state and hashes first. Reuse verified matches. Complete only missing authorized steps at the same SHA. Stop on a conflicting tag or asset and report what needs a new version. Never rerun the fresh tag loop blindly.
-- Report version, SHA, six tag targets, test and audit results, GitHub link, assets and clean install outcome. Separate completed stages from any pending verification.
+
+### Verify the documentation
+
+Find the `workflow_dispatch` run titled `Publish docs for $TAG at $SHA` created by this release. The initial queue run alone does not confirm deployment. Allow time for dispatch and inspect the release event run if the publishing run is missing.
+
+```sh
+gh run list --workflow publish-docs.yml --event workflow_dispatch \
+  --json databaseId,displayTitle,status,conclusion,createdAt,url
+```
+
+Set `RUN_ID` to the matching run's `databaseId`. Require success and verify the deployed content.
+
+```sh
+gh run watch "$RUN_ID" --exit-status
+SITE=https://newton-school.github.io/gogo
+curl -fsSL "$SITE/version.json?rev=$SHA" | jq -e --arg tag "$TAG" --arg sha "$SHA" \
+  '.version == $tag and .sourceRevision == $sha'
+curl -fsSL "$SITE/docs/installation/" | grep -F "gogo/cmd/gogo@$TAG" > /dev/null
+```
+
+If publication failed, inspect the logs and the current site first. Retry a transient failure with `gh run rerun "$RUN_ID"` only while this is still the intended version and no newer site would be overwritten. If dispatch failed and no publishing run exists, use `gh workflow run publish-docs.yml --ref master -f release_tag="$TAG" -f release_sha="$SHA"` after verifying the published release and tag. Never recreate a release to retry its docs. For fixes requiring new source, follow the [docs-only publication instructions](../../../docs/README.md#publish-on-github-pages) with authorization.
+
+Report version, SHA, six tag targets, test and audit results, GitHub release, assets, clean install outcome, Pages run and public site URL. Report failed or pending documentation separately even when the release itself succeeded.

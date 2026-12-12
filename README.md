@@ -38,15 +38,16 @@ version control and use `.env.example` to document the required settings.
 
 ## Documentation
 
-For the complete guides, searchable package reference and tested examples,
-run the following from the root of this repository.
+Read the [Gogo documentation](https://newton-school.github.io/gogo/) for the
+guides, searchable package reference and tested examples. To preview the
+documentation for your checkout, run these commands from the repository root.
 
 ```sh
 make docs
 make docs-serve
 ```
 
-Open [the documentation](http://127.0.0.1:3000/). The documentation build uses
+Open the [local preview](http://127.0.0.1:3000/). The documentation build uses
 Go, Python 3.10+, npm and Node.js 20.19+ on the 20.x line or 22.12+.
 The site runs locally without a database, Redis or application credentials.
 See the [documentation guide](docs/README.md) for live editing and verification.

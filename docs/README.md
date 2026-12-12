@@ -106,7 +106,7 @@ make docs-check
 
 This checks tree coverage, content adaptation, field inventories, executable Go examples and both generated-client tutorial chapters, then builds with strict Docusaurus link/anchor validation and checks the built navigation/search assets. The default tutorial test does not apply database migrations; it explicitly skips in a packaged Core-only module. Run `GOGO_TEST_REQUIRE_SERVICES=1 go test ./tests/integration -run TestDocumentationStorefrontPostgres` for its separate real-database gate. Review the production site in Chrome as well: home page, category expansion, breadcrumbs, code copy, search, dark mode, and narrow screens.
 
-`npm --prefix docs audit` checks the documentation dependency graph against the current advisory database. The lockfile pins its resolved versions. `docs/build/` can be deployed as static files; set the public `url` and `baseUrl` in the Docusaurus configuration for the chosen host. No public deployment is configured by default.
+`npm --prefix docs audit` checks the documentation dependency graph against the current advisory database. The lockfile pins its resolved versions.
 
 ### Build-tool security
 
@@ -115,3 +115,24 @@ The lockfile pins `image-size` 2.0.4, replacing the version affected by the [ICN
 The targeted `serialize-javascript`, Express `qs`, and SockJS `uuid` overrides select patched releases. Their consumers' APIs, production build, and development-server startup are checked when updating the lockfile. These overrides belong only to documentation tooling.
 
 Keep alpha limitations and integration requirements visible. Document new product behavior alongside its implementation and tests; public developer documentation does not replace code review or verification evidence.
+
+## Publish on GitHub Pages
+
+[Publish Docs](../.github/workflows/publish-docs.yml) deploys one current site at [newton-school.github.io/gogo](https://newton-school.github.io/gogo/). Regular pushes, tag pushes and pull requests do not publish it.
+
+### Publish a documentation fix
+
+1. Push the reviewed documentation changes to `master`.
+2. Open [Actions → Publish Docs](https://github.com/Newton-School/gogo/actions/workflows/publish-docs.yml), choose **Run workflow** and select `master`.
+3. Leave both release fields blank and click **Run workflow**. This publishes the selected commit without creating a tag or changing the Go version.
+4. Check the deployment result and compare [version.json](https://newton-school.github.io/gogo/version.json) with the commit in the run title.
+
+The equivalent command from the repository is `gh workflow run publish-docs.yml --ref master`.
+
+### Publish with a release
+
+Publishing a root GitHub release, including a prerelease, queues **Publish Docs** automatically. The Pages environment allows only `master`, so the release event starts a second run on that branch with the root tag and commit. The build checks the release, tag, ancestry and version before building the exact released commit. Follow the **Publish docs for …** run through deployment. The **Queue docs for …** run only schedules it.
+
+Both paths run `DOCS_TARGET=github-pages make docs-check` and `npm --prefix docs audit`, upload only `docs/build/` and check the live version and commit. Use the same commands locally to check the production URLs under `/gogo/`. Run `make docs` again before previewing at `/`.
+
+If publication fails, inspect the failed step and check the live commit before retrying. The two release fields are for recovering a missing release deployment with its original tag and full commit SHA. Avoid overwriting a newer deployment. A fix that needs a new commit can use the documentation-only workflow.
