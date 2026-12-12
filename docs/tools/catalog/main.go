@@ -19,6 +19,7 @@ import (
 
 	"github.com/Newton-School/gogo/core/conf"
 	"github.com/Newton-School/gogo/core/templates"
+	"github.com/Newton-School/gogo/internal/version"
 )
 
 const module = "github.com/Newton-School/gogo"
@@ -36,6 +37,7 @@ type pkg struct {
 	Declarations         []declaration
 }
 type catalog struct {
+	Version   string
 	Packages  []pkg
 	Settings  conf.Schema
 	Templates templates.Description
@@ -53,7 +55,7 @@ func main() {
 }
 
 func collect(root string) (catalog, error) {
-	result := catalog{Settings: conf.CoreSchema()}
+	result := catalog{Version: version.Module, Settings: conf.CoreSchema()}
 	description, err := templates.New(templates.Config{}).Describe(4096)
 	if err != nil {
 		return result, err

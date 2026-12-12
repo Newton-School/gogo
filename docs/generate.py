@@ -19,7 +19,6 @@ from code_examples import extract as extract_example, block as example_block, lo
 ROOT = Path(__file__).resolve().parents[1]
 DOCS = ROOT / "docs"
 OUTPUT = DOCS / ".generated"
-VERSION = "v1.0.0-alpha.4"
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 
 
@@ -609,7 +608,7 @@ def generate():
         (content / (page["id"] + ".md")).write_text("---\n" + header + "\n---\n\n" + body.rstrip() + "\n")
     (OUTPUT / "sidebars.json").write_text(json.dumps(sidebars, indent=2) + "\n")
     (OUTPUT / "routes.json").write_text(json.dumps(routes, indent=2) + "\n")
-    summary = {"version": VERSION, "sourceRevision": revision, "pages": len(pages), "sourceDocuments": len(source_pages), "featureGuides": len(manifest),
+    summary = {"version": catalog["Version"], "sourceRevision": revision, "pages": len(pages), "sourceDocuments": len(source_pages), "featureGuides": len(manifest),
                "technicalGuides": sum("parent" in p for p in source_pages.values()), "publicPackages": len(catalog["Packages"]),
                "declarations": sum(len(p["Declarations"]) for p in catalog["Packages"]), "settings": len(catalog["Settings"]),
                "optionPages": sum("optionCount" in p for p in source_pages.values()),

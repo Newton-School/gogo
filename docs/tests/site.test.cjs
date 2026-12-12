@@ -124,9 +124,28 @@ test('the home URL opens technical documentation instead of a marketing page', (
   const html = read('build/docs/index/index.html');
   assert.match(html, /theme-doc-sidebar/);
   assert.match(html, /\/docs\/quickstart\//);
-  assert.match(html, /1.0.0-alpha.4/);
-  assert.match(html, /not a stable 1.0/);
+  assert.ok(html.includes(coverage.version));
+  if (coverage.version.includes('-')) assert.match(html, /preview|prerelease/i);
+  else assert.doesNotMatch(html, /not a stable 1\.0/);
   assert.doesNotMatch(html, /From your first route/);
+});
+
+test('website and installation commands match the Go release', () => {
+  const manifest = JSON.parse(read('package.json'));
+  const lock = JSON.parse(read('package-lock.json'));
+  for (const version of [manifest.version, lock.version, lock.packages[''].version]) {
+    assert.equal('v' + version, coverage.version, 'Update the documentation package and lockfile');
+  }
+  for (const page of ['index', 'quickstart', 'installation']) {
+    assert.ok(read(`.generated/content/${page}.md`).includes(
+      'go install github.com/Newton-School/gogo/cmd/gogo@' + coverage.version), page);
+  }
+  for (const page of Object.keys(routes)) {
+    const source = read(`.generated/content/${page}.md`);
+    for (const [, pin] of source.matchAll(/^go (?:install|get) github\.com\/Newton-School\/gogo(?:\/[^\s@]+)?@(\S+)/gm)) {
+      assert.equal(pin, coverage.version, `Outdated install command on ${page}`);
+    }
+  }
 });
 
 test('search indexes are generated locally and include features and symbols', () => {
