@@ -256,7 +256,14 @@ def template_vocabulary(catalog):
                   "```html", "{% for product in products %}", "  <li>{{ product.name|upper }}</li>",
                   "{% empty %}", "  <li>No products yet</li>", "{% endfor %}", "```", "",
                   "With one product named `Notebook`, the list contains `NOTEBOOK`. With an empty list, "
-                  "it contains `No products yet`. See [Templates](templates.md) for loading and rendering.", ""]
+                  "it contains `No products yet`. See [Templates](templates.md) for loading and rendering.", "",
+                  "The reference below uses a small catalog with `stock` set to 24 and `name` set to `Blue notebook`. "
+                  "Results show the rendered source, including HTML escaping.", "",
+                  "<details>", "<summary>View the Go context for these examples</summary>", "",
+                  "{{snippet docs/examples/template_language_test.go template-data}}", "",
+                  "The example engine uses English and UTC. The `base.html` layout defines a `title` block, "
+                  "and `item.html` prints its `title` variable. Only mark HTML as trusted when you control its source.", "",
+                  "</details>", ""]
     examples = json.loads((DOCS / "template-language.json").read_text())
     for family in ("Tags", "Filters"):
         missing = set(catalog["Templates"][family]) ^ set(examples[family])
@@ -264,8 +271,16 @@ def template_vocabulary(catalog):
             raise ValueError(f"Template {family.lower()} examples out of sync: {sorted(missing)}")
         vocabulary.extend(["## Built-in " + family.lower(), ""])
         for name in catalog["Templates"][family]:
-            markup, explanation = examples[family][name]
-            vocabulary.extend(["### " + name, "", explanation, "", "```html", markup, "```", ""])
+            markup, explanation, expected = examples[family][name]
+            vocabulary.extend(["### " + name, "", explanation, "", '```html title="Template"', markup, "```", ""])
+            if not expected:
+                vocabulary.extend(["This tag produces no direct output.", ""])
+            elif family == "Tags" and name == "now":
+                vocabulary.extend(["The result is the current four-digit year in the active time zone.", ""])
+            elif expected != expected.strip() or "\n" in expected or "<script" in expected:
+                vocabulary.extend(['```text title="Rendered source"', expected, "```", ""])
+            else:
+                vocabulary.extend(["**Result** " + code_span(expected), ""])
     return "\n".join(vocabulary)
 
 

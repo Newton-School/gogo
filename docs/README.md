@@ -42,7 +42,7 @@ Sidebar categories only expand or collapse: they never open a document or genera
 | `tree.json` | Three sidebar trees with direct feature names and no extra category pages |
 | `labels.json` | Short sidebar labels and technical article names. Guide headings come from `navigation.json` |
 | `recipes/*.md` | Short introductions, examples and outcomes shown before package documentation. Begin each entry with `# detail-…` using its existing page ID |
-| `template-language.json` | A tested expression and explanation for every built-in template tag and filter |
+| `template-language.json` | An expression, explanation and expected output for every built-in template tag and filter |
 | `sections.json` | Historical consolidated-page layout, retained only for deep-link compatibility and ownership overrides |
 | `navigation.json` | Source-fragment inventory and public-package ownership |
 | `index.md`, `guides/` | Human-written tutorials and feature explanations |
@@ -92,7 +92,7 @@ Start with a task a developer can complete. Name the required modules, where to 
 
 Keep each technical recipe alongside its topic in `recipes/`. Use the same relative document IDs as the feature guides. The generator checks ownership and connects the article to the guide and Go reference. Keep existing heading IDs when revising titles so bookmarks continue to work. Package reference, environment and template lookups use the generated heading index.
 
-To add template syntax, include the expression and an explanation in `template-language.json` and supply any new test context in `examples/template_language_test.go`. The generator checks the engine’s inventory in both directions. The Go test renders each expression using that engine.
+To add template syntax, include the expression, explanation and expected rendered source in `template-language.json` and supply any new test context in `examples/template_language_test.go`. The generator checks the engine’s inventory in both directions. The Go test checks rendered results against the guide. Time-dependent examples validate the format.
 
 The site serves Inter and IBM Plex Mono locally. The production build copies their licenses from the pinned Fontsource packages into `assets/fonts/`. Typography and navigation assets belong to the documentation site only.
 
